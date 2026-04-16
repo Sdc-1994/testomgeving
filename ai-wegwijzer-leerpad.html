@@ -1,0 +1,2396 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Wegwijzer — Jouw Leerpad naar AI-geletterdheid</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.2/jspdf.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.6/Sortable.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --col-primary: #6C5CE7;
+  --col-primary-light: #A29BFE;
+  --col-primary-dark: #4A3DB8;
+  --col-secondary: #00B894;
+  --col-secondary-light: #55EFC4;
+  --col-accent1: #FD79A8;
+  --col-accent2: #FDCB6E;
+  --col-accent3: #0984E3;
+  --col-accent4: #E17055;
+  --col-bg: #F8F7FF;
+  --col-bg-card: #FFFFFF;
+  --col-text: #2D3436;
+  --col-text-light: #636E72;
+  --col-text-on-primary: #FFFFFF;
+  --col-success: #00B894;
+  --col-error: #D63031;
+  --col-warning: #FDCB6E;
+  --col-border: #DFE6E9;
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-xl: 28px;
+  --shadow-sm: 0 2px 8px rgba(108,92,231,0.08);
+  --shadow-md: 0 4px 20px rgba(108,92,231,0.12);
+  --shadow-lg: 0 8px 40px rgba(108,92,231,0.16);
+  --shadow-glow: 0 0 30px rgba(108,92,231,0.2);
+  --font-display: 'Baloo 2', cursive;
+  --font-body: 'Nunito', sans-serif;
+  --transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: var(--font-body);
+  background: var(--col-bg);
+  color: var(--col-text);
+  min-height: 100vh;
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  top: -50%;
+  right: -30%;
+  width: 80vw;
+  height: 80vw;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(108,92,231,0.06) 0%, transparent 70%);
+  pointer-events: none;
+  z-index: 0;
+}
+body::after {
+  content: '';
+  position: fixed;
+  bottom: -40%;
+  left: -20%;
+  width: 60vw;
+  height: 60vw;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(0,184,148,0.05) 0%, transparent 70%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.screen { display: none; position: relative; z-index: 1; }
+.screen.active { display: block; animation: fadeIn 0.5s ease; }
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes bounceIn {
+  0% { transform: scale(0.3); opacity: 0; }
+  50% { transform: scale(1.05); }
+  70% { transform: scale(0.95); }
+  100% { transform: scale(1); opacity: 1; }
+}
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+@keyframes pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+}
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(30px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes shimmer {
+  0% { background-position: -200% center; }
+  100% { background-position: 200% center; }
+}
+
+/* ===== SHARED COMPONENTS ===== */
+.container {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 40px 24px;
+}
+
+h1, h2, h3, h4 { font-family: var(--font-display); line-height: 1.3; }
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 32px;
+  border: none;
+  border-radius: var(--radius-lg);
+  font-family: var(--font-body);
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: var(--transition);
+  text-decoration: none;
+}
+.btn:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+.btn:active { transform: translateY(0); }
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--col-primary), var(--col-primary-dark));
+  color: var(--col-text-on-primary);
+}
+.btn-primary:hover { box-shadow: var(--shadow-glow); }
+
+.btn-secondary {
+  background: var(--col-bg-card);
+  color: var(--col-primary);
+  border: 2px solid var(--col-primary-light);
+}
+.btn-secondary:hover { background: rgba(108,92,231,0.05); }
+
+.btn-success {
+  background: linear-gradient(135deg, var(--col-secondary), #00A381);
+  color: white;
+}
+
+.btn-accent {
+  background: linear-gradient(135deg, var(--col-accent1), #E84393);
+  color: white;
+}
+
+.btn-sm { padding: 10px 20px; font-size: 14px; border-radius: var(--radius-md); }
+
+.card {
+  background: var(--col-bg-card);
+  border-radius: var(--radius-lg);
+  padding: 28px;
+  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--col-border);
+  transition: var(--transition);
+}
+.card:hover { box-shadow: var(--shadow-md); transform: translateY(-2px); }
+
+.mascot {
+  display: inline-block;
+  font-size: 48px;
+  animation: float 3s ease-in-out infinite;
+}
+.mascot-sm { font-size: 28px; }
+.mascot-lg { font-size: 72px; }
+
+.mascot-bubble {
+  background: linear-gradient(135deg, #F0EDFF, #E8F5FF);
+  border-radius: var(--radius-lg);
+  padding: 16px 20px;
+  position: relative;
+  margin: 16px 0;
+  border: 1px solid rgba(108,92,231,0.1);
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+.mascot-bubble::before {
+  content: '';
+  position: absolute;
+  bottom: -8px;
+  left: 30px;
+  width: 16px;
+  height: 16px;
+  background: #F0EDFF;
+  border-right: 1px solid rgba(108,92,231,0.1);
+  border-bottom: 1px solid rgba(108,92,231,0.1);
+  transform: rotate(45deg);
+}
+.mascot-bubble .mascot-text { font-size: 15px; color: var(--col-text); flex: 1; }
+.mascot-bubble .mascot-emoji { font-size: 32px; flex-shrink: 0; }
+
+.progress-bar-container {
+  background: var(--col-border);
+  border-radius: 20px;
+  height: 14px;
+  overflow: hidden;
+  position: relative;
+}
+.progress-bar-fill {
+  height: 100%;
+  border-radius: 20px;
+  background: linear-gradient(90deg, var(--col-primary), var(--col-accent1));
+  transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+}
+.progress-bar-fill::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+  background-size: 200% 100%;
+  animation: shimmer 2s infinite;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 700;
+}
+.badge-basis { background: #E8F5FF; color: var(--col-accent3); }
+.badge-vaardigheid { background: #FFF3E0; color: #E67E22; }
+.badge-expert { background: #FFE8ED; color: var(--col-accent1); }
+.badge-specifiek { background: #E8FFF5; color: var(--col-secondary); }
+
+/* ===== WELCOME SCREEN ===== */
+#welcome-screen .welcome-hero {
+  text-align: center;
+  padding: 50px 0 30px;
+}
+#welcome-screen .welcome-hero h1 {
+  font-size: 48px;
+  background: linear-gradient(135deg, var(--col-primary), var(--col-accent1));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: 8px;
+}
+#welcome-screen .welcome-hero .subtitle {
+  font-size: 20px;
+  color: var(--col-text-light);
+  font-weight: 600;
+}
+#welcome-screen .welcome-intro {
+  text-align: center;
+  max-width: 600px;
+  margin: 0 auto 32px;
+  font-size: 17px;
+  color: var(--col-text);
+}
+
+.form-group { margin-bottom: 20px; }
+.form-group label {
+  display: block;
+  margin-bottom: 6px;
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--col-text);
+}
+.form-group input, .form-group select {
+  width: 100%;
+  padding: 14px 16px;
+  border: 2px solid var(--col-border);
+  border-radius: var(--radius-md);
+  font-family: var(--font-body);
+  font-size: 15px;
+  transition: var(--transition);
+  background: white;
+  color: var(--col-text);
+}
+.form-group input:focus, .form-group select:focus {
+  outline: none;
+  border-color: var(--col-primary);
+  box-shadow: 0 0 0 4px rgba(108,92,231,0.1);
+}
+.form-group .error-msg {
+  color: var(--col-error);
+  font-size: 13px;
+  margin-top: 4px;
+  display: none;
+}
+.form-group.has-error input,
+.form-group.has-error select { border-color: var(--col-error); }
+.form-group.has-error .error-msg { display: block; }
+
+.niveau-cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-top: 8px;
+}
+.niveau-card {
+  background: white;
+  border: 2px solid var(--col-border);
+  border-radius: var(--radius-md);
+  padding: 16px;
+  text-align: center;
+  cursor: pointer;
+  transition: var(--transition);
+}
+.niveau-card:hover { border-color: var(--col-primary-light); }
+.niveau-card.selected {
+  border-color: var(--col-primary);
+  background: rgba(108,92,231,0.04);
+  box-shadow: 0 0 0 4px rgba(108,92,231,0.1);
+}
+.niveau-card .niveau-emoji { font-size: 32px; display: block; margin-bottom: 8px; }
+.niveau-card .niveau-label { font-weight: 800; font-size: 15px; display: block; }
+.niveau-card .niveau-desc { font-size: 12px; color: var(--col-text-light); margin-top: 4px; display: block; }
+
+.onderwijs-options {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin-top: 8px;
+}
+.onderwijs-option {
+  background: white;
+  border: 2px solid var(--col-border);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+  cursor: pointer;
+  transition: var(--transition);
+  font-weight: 600;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.onderwijs-option:hover { border-color: var(--col-primary-light); }
+.onderwijs-option.selected {
+  border-color: var(--col-primary);
+  background: rgba(108,92,231,0.04);
+  box-shadow: 0 0 0 4px rgba(108,92,231,0.1);
+}
+
+.welcome-form {
+  max-width: 560px;
+  margin: 0 auto;
+  background: white;
+  border-radius: var(--radius-xl);
+  padding: 36px;
+  box-shadow: var(--shadow-md);
+}
+
+/* ===== DASHBOARD SCREEN ===== */
+.dashboard-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+.dashboard-header h2 { font-size: 28px; }
+.dashboard-progress {
+  background: white;
+  border-radius: var(--radius-lg);
+  padding: 20px 24px;
+  margin-bottom: 28px;
+  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--col-border);
+}
+.dashboard-progress .progress-label {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 10px;
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.module-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 20px;
+}
+
+.module-card {
+  background: white;
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--col-border);
+  cursor: pointer;
+  transition: var(--transition);
+  position: relative;
+  overflow: hidden;
+}
+.module-card:hover {
+  box-shadow: var(--shadow-md);
+  transform: translateY(-4px);
+}
+.module-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+}
+.module-card[data-cat="basis"]::before { background: var(--col-accent3); }
+.module-card[data-cat="vaardigheid"]::before { background: #E67E22; }
+.module-card[data-cat="expert"]::before { background: var(--col-accent1); }
+.module-card[data-cat="specifiek"]::before { background: var(--col-secondary); }
+
+.module-card .module-emoji { font-size: 36px; margin-bottom: 12px; display: block; }
+.module-card .module-title { font-family: var(--font-display); font-size: 18px; font-weight: 700; margin-bottom: 8px; }
+.module-card .module-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 20px;
+}
+.module-card .status-nieuw { background: #F0EDFF; color: var(--col-primary); }
+.module-card .status-bezig { background: #FFF8E1; color: #F39C12; }
+.module-card .status-voltooid { background: #E8FFF5; color: var(--col-secondary); }
+
+.dashboard-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 28px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.category-label {
+  grid-column: 1 / -1;
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 700;
+  margin-top: 12px;
+  padding-bottom: 8px;
+  border-bottom: 2px solid var(--col-border);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* ===== MODULE SCREEN ===== */
+.module-header {
+  text-align: center;
+  margin-bottom: 32px;
+}
+.module-header .module-emoji-lg { font-size: 56px; display: block; margin-bottom: 12px; }
+.module-header h2 { font-size: 32px; margin-bottom: 8px; }
+
+.module-nav {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 28px;
+  background: white;
+  padding: 6px;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+.module-nav-btn {
+  flex: 1;
+  padding: 12px;
+  border: none;
+  border-radius: var(--radius-md);
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: var(--transition);
+  background: transparent;
+  color: var(--col-text-light);
+}
+.module-nav-btn.active {
+  background: var(--col-primary);
+  color: white;
+}
+.module-nav-btn:hover:not(.active) {
+  background: rgba(108,92,231,0.06);
+}
+
+.module-content-area {
+  background: white;
+  border-radius: var(--radius-xl);
+  padding: 36px;
+  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--col-border);
+}
+
+.section-title {
+  font-family: var(--font-display);
+  font-size: 22px;
+  margin: 28px 0 12px;
+  color: var(--col-primary-dark);
+}
+.section-title:first-child { margin-top: 0; }
+
+.leerdoelen-list {
+  list-style: none;
+  padding: 0;
+}
+.leerdoelen-list li {
+  padding: 8px 0 8px 28px;
+  position: relative;
+  font-size: 15px;
+}
+.leerdoelen-list li::before {
+  content: '🎯';
+  position: absolute;
+  left: 0;
+}
+
+.bronnen-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 12px;
+}
+.bron-link {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  background: #F8F7FF;
+  border-radius: var(--radius-md);
+  text-decoration: none;
+  color: var(--col-primary);
+  font-weight: 600;
+  font-size: 14px;
+  transition: var(--transition);
+  border: 1px solid transparent;
+}
+.bron-link:hover { border-color: var(--col-primary-light); background: #F0EDFF; }
+
+.content-section { margin-bottom: 24px; }
+.content-section p { margin-bottom: 12px; font-size: 15px; }
+.content-section strong { color: var(--col-primary-dark); }
+
+.tip-box {
+  background: linear-gradient(135deg, #FFF8E1, #FFF3CD);
+  border: 1px solid #FFE082;
+  border-radius: var(--radius-md);
+  padding: 16px;
+  margin: 16px 0;
+  font-size: 14px;
+}
+.tip-box .tip-label { font-weight: 800; color: #E67E22; margin-bottom: 4px; }
+
+.example-box {
+  background: #F8F7FF;
+  border-left: 4px solid var(--col-primary);
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+  padding: 16px;
+  margin: 16px 0;
+  font-size: 14px;
+}
+
+.do-dont {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin: 16px 0;
+}
+.do-box, .dont-box {
+  padding: 16px;
+  border-radius: var(--radius-md);
+  font-size: 14px;
+}
+.do-box { background: #E8FFF5; border: 1px solid #55EFC4; }
+.do-box .do-label { font-weight: 800; color: var(--col-secondary); margin-bottom: 6px; }
+.dont-box { background: #FFE8ED; border: 1px solid #FD79A8; }
+.dont-box .do-label { font-weight: 800; color: var(--col-error); margin-bottom: 6px; }
+
+/* ===== QUIZ SCREEN ===== */
+.quiz-progress {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+.quiz-progress-text { font-weight: 700; font-size: 14px; white-space: nowrap; }
+.quiz-progress-bar { flex: 1; }
+
+.quiz-question-area {
+  background: white;
+  border-radius: var(--radius-xl);
+  padding: 32px;
+  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--col-border);
+  min-height: 300px;
+}
+
+.quiz-question-text {
+  font-family: var(--font-display);
+  font-size: 20px;
+  margin-bottom: 24px;
+  line-height: 1.4;
+}
+
+/* Meerkeuze */
+.quiz-options { display: flex; flex-direction: column; gap: 10px; }
+.quiz-option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 20px;
+  border: 2px solid var(--col-border);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: var(--transition);
+  font-size: 15px;
+  background: white;
+}
+.quiz-option:hover { border-color: var(--col-primary-light); background: #FAFAFE; }
+.quiz-option.selected { border-color: var(--col-primary); background: rgba(108,92,231,0.04); }
+.quiz-option.correct { border-color: var(--col-success); background: rgba(0,184,148,0.06); }
+.quiz-option.wrong { border-color: var(--col-error); background: rgba(214,48,49,0.04); }
+.quiz-option .option-marker {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 2px solid var(--col-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 13px;
+  flex-shrink: 0;
+  transition: var(--transition);
+}
+.quiz-option.selected .option-marker {
+  background: var(--col-primary);
+  border-color: var(--col-primary);
+  color: white;
+}
+.quiz-option.correct .option-marker { background: var(--col-success); border-color: var(--col-success); color: white; }
+.quiz-option.wrong .option-marker { background: var(--col-error); border-color: var(--col-error); color: white; }
+
+/* Waar/Onwaar */
+.quiz-wo-options { display: flex; gap: 16px; }
+.quiz-wo-btn {
+  flex: 1;
+  padding: 20px;
+  border: 2px solid var(--col-border);
+  border-radius: var(--radius-lg);
+  background: white;
+  font-family: var(--font-body);
+  font-size: 18px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: var(--transition);
+}
+.quiz-wo-btn:hover { border-color: var(--col-primary-light); }
+.quiz-wo-btn.selected { border-color: var(--col-primary); background: rgba(108,92,231,0.04); }
+.quiz-wo-btn.correct { border-color: var(--col-success); background: rgba(0,184,148,0.06); }
+.quiz-wo-btn.wrong { border-color: var(--col-error); background: rgba(214,48,49,0.04); }
+
+/* Sorteer */
+.sortable-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.sortable-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 18px;
+  background: white;
+  border: 2px solid var(--col-border);
+  border-radius: var(--radius-md);
+  cursor: grab;
+  transition: var(--transition);
+  font-size: 15px;
+  user-select: none;
+}
+.sortable-item:active { cursor: grabbing; }
+.sortable-item .drag-handle {
+  color: var(--col-text-light);
+  font-size: 18px;
+  flex-shrink: 0;
+}
+.sortable-item.sortable-ghost {
+  background: rgba(108,92,231,0.08);
+  border-color: var(--col-primary);
+}
+
+/* Verbind */
+.verbind-area {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+.verbind-column { display: flex; flex-direction: column; gap: 8px; }
+.verbind-column-label { font-weight: 700; font-size: 13px; color: var(--col-text-light); margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.5px; }
+.verbind-item {
+  padding: 14px 16px;
+  border: 2px solid var(--col-border);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: var(--transition);
+  font-size: 14px;
+  background: white;
+  text-align: center;
+}
+.verbind-item:hover { border-color: var(--col-primary-light); }
+.verbind-item.active { border-color: var(--col-primary); background: rgba(108,92,231,0.04); box-shadow: 0 0 0 3px rgba(108,92,231,0.1); }
+.verbind-item.matched { border-color: var(--col-primary-light); background: rgba(108,92,231,0.06); opacity: 0.7; pointer-events: none; }
+.verbind-item.correct { border-color: var(--col-success); background: rgba(0,184,148,0.06); }
+.verbind-item.wrong { border-color: var(--col-error); background: rgba(214,48,49,0.04); }
+.verbind-match-indicator {
+  font-size: 12px;
+  color: var(--col-primary);
+  font-weight: 700;
+  margin-top: 2px;
+}
+
+/* Invul */
+.invul-sentence {
+  font-size: 17px;
+  line-height: 2;
+  margin-bottom: 16px;
+}
+.invul-dropdown {
+  display: inline-block;
+  padding: 6px 12px;
+  border: 2px solid var(--col-primary);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--col-primary);
+  background: white;
+  cursor: pointer;
+  min-width: 160px;
+}
+.invul-dropdown.correct { border-color: var(--col-success); color: var(--col-success); }
+.invul-dropdown.wrong { border-color: var(--col-error); color: var(--col-error); }
+
+/* Feedback */
+.quiz-feedback {
+  margin-top: 16px;
+  padding: 16px;
+  border-radius: var(--radius-md);
+  font-size: 14px;
+  font-weight: 600;
+  display: none;
+  animation: slideUp 0.3s ease;
+}
+.quiz-feedback.show { display: block; }
+.quiz-feedback.correct { background: #E8FFF5; color: #00875A; border: 1px solid #55EFC4; }
+.quiz-feedback.wrong { background: #FFE8ED; color: #C0392B; border: 1px solid #FD79A8; }
+
+.quiz-actions {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+/* ===== RESULT SCREEN ===== */
+.result-hero { text-align: center; padding: 40px 0; }
+.result-score {
+  font-family: var(--font-display);
+  font-size: 72px;
+  font-weight: 900;
+  margin: 16px 0;
+}
+.result-score.passed { color: var(--col-success); }
+.result-score.failed { color: var(--col-accent4); }
+.result-details {
+  display: flex;
+  justify-content: center;
+  gap: 32px;
+  margin: 20px 0;
+}
+.result-detail {
+  text-align: center;
+}
+.result-detail .detail-value { font-size: 24px; font-weight: 800; color: var(--col-primary); }
+.result-detail .detail-label { font-size: 13px; color: var(--col-text-light); }
+.result-actions {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  margin-top: 28px;
+  flex-wrap: wrap;
+}
+
+/* ===== FOOTER ===== */
+.app-footer {
+  text-align: center;
+  padding: 24px;
+  color: var(--col-text-light);
+  font-size: 13px;
+  margin-top: 40px;
+}
+
+/* ===== MODAL ===== */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.5);
+  z-index: 1000;
+  align-items: center;
+  justify-content: center;
+}
+.modal-overlay.active { display: flex; }
+.modal-content {
+  background: white;
+  border-radius: var(--radius-xl);
+  padding: 32px;
+  max-width: 440px;
+  width: 90%;
+  text-align: center;
+  animation: bounceIn 0.4s ease;
+}
+.modal-content h3 { margin-bottom: 12px; font-size: 20px; }
+.modal-content p { margin-bottom: 20px; color: var(--col-text-light); font-size: 15px; }
+.modal-actions { display: flex; gap: 12px; justify-content: center; }
+
+/* ===== BACK BUTTON ===== */
+.back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  border: none;
+  background: none;
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--col-text-light);
+  cursor: pointer;
+  transition: var(--transition);
+  border-radius: var(--radius-sm);
+  margin-bottom: 16px;
+}
+.back-btn:hover { color: var(--col-primary); background: rgba(108,92,231,0.05); }
+</style>
+</head>
+<body>
+
+<!-- ===== WELCOME SCREEN ===== -->
+<div id="welcome-screen" class="screen active">
+<div class="container">
+  <div class="welcome-hero">
+    <div class="mascot mascot-lg">🤖</div>
+    <h1>AI Wegwijzer</h1>
+    <p class="subtitle">Jouw leerpad naar AI-geletterdheid</p>
+  </div>
+  <p class="welcome-intro">
+    Welkom! Ik ben <strong>Wiz</strong>, jouw digitale gids doorheen de wereld van AI. 🤖
+    Samen ontdekken we hoe kunstmatige intelligentie jou als leerkracht kan helpen, zonder dat het ingewikkeld hoeft te zijn.
+    Klaar om te starten? Vul hieronder je gegevens in!
+  </p>
+  <div class="welcome-form">
+    <div class="form-group">
+      <label for="inp-voornaam">Voornaam *</label>
+      <input type="text" id="inp-voornaam" placeholder="Bv. An" autocomplete="given-name">
+      <div class="error-msg">Vul je voornaam in.</div>
+    </div>
+    <div class="form-group">
+      <label for="inp-naam">Naam *</label>
+      <input type="text" id="inp-naam" placeholder="Bv. Janssens" autocomplete="family-name">
+      <div class="error-msg">Vul je naam in.</div>
+    </div>
+    <div class="form-group">
+      <label for="inp-school">School *</label>
+      <input type="text" id="inp-school" placeholder="Bv. Vrije Basisschool Leuven" autocomplete="organization">
+      <div class="error-msg">Vul je school in.</div>
+    </div>
+    <div class="form-group">
+      <label>Onderwijsniveau *</label>
+      <div class="onderwijs-options" id="onderwijs-options">
+        <div class="onderwijs-option" data-value="basisonderwijs">🏫 Basisonderwijs</div>
+        <div class="onderwijs-option" data-value="secundair">🎓 Secundair onderwijs</div>
+        <div class="onderwijs-option" data-value="buitengewoon">💙 Buitengewoon onderwijs</div>
+        <div class="onderwijs-option" data-value="dko">🎨 Kunstonderwijs (DKO)</div>
+      </div>
+      <div class="error-msg" id="err-onderwijs">Kies een onderwijsniveau.</div>
+    </div>
+    <div class="form-group">
+      <label>Beginniveau *</label>
+      <div class="niveau-cards" id="niveau-cards">
+        <div class="niveau-card" data-value="beginner">
+          <span class="niveau-emoji">🌱</span>
+          <span class="niveau-label">Beginner</span>
+          <span class="niveau-desc">Ik weet weinig tot niets over AI</span>
+        </div>
+        <div class="niveau-card" data-value="gevorderd">
+          <span class="niveau-emoji">🌿</span>
+          <span class="niveau-label">Gevorderd</span>
+          <span class="niveau-desc">Ik heb al wat ervaring met AI-tools</span>
+        </div>
+        <div class="niveau-card" data-value="expert">
+          <span class="niveau-emoji">🌳</span>
+          <span class="niveau-label">Expert</span>
+          <span class="niveau-desc">Ik gebruik AI regelmatig en wil verdiepen</span>
+        </div>
+      </div>
+      <div class="error-msg" id="err-niveau">Kies een beginniveau.</div>
+    </div>
+    <div style="text-align:center; margin-top:28px;">
+      <button class="btn btn-primary" onclick="startLeerpad()" style="font-size:18px;padding:16px 48px;">🚀 Start het leerpad</button>
+    </div>
+  </div>
+  <div class="app-footer">AI Wegwijzer — Ontwikkeld voor leerkrachten in Vlaanderen</div>
+</div>
+</div>
+
+<!-- ===== WELCOME BACK SCREEN ===== -->
+<div id="welcome-back-screen" class="screen">
+<div class="container" style="max-width:600px;text-align:center;padding-top:80px;">
+  <div class="mascot mascot-lg">🤖</div>
+  <h1 style="font-family:var(--font-display);font-size:36px;margin:16px 0 8px;">Welkom terug, <span id="wb-naam"></span>!</h1>
+  <p style="font-size:17px;color:var(--col-text-light);margin-bottom:8px;" id="wb-school"></p>
+  <div class="mascot-bubble" style="max-width:400px;margin:20px auto;">
+    <span class="mascot-emoji">🤖</span>
+    <span class="mascot-text" id="wb-mascot-msg">Fijn je weer te zien! Zullen we verdergaan waar je gebleven was?</span>
+  </div>
+  <div style="display:flex;gap:12px;justify-content:center;margin-top:28px;flex-wrap:wrap;">
+    <button class="btn btn-primary" onclick="showScreen('dashboard-screen'); renderDashboard();" style="font-size:17px;padding:16px 40px;">▶️ Verdergaan</button>
+    <button class="btn btn-secondary" onclick="showResetModal()">🔄 Opnieuw beginnen</button>
+  </div>
+</div>
+</div>
+
+<!-- ===== DASHBOARD SCREEN ===== -->
+<div id="dashboard-screen" class="screen">
+<div class="container">
+  <div class="dashboard-header">
+    <h2>📚 Jouw modules</h2>
+    <div style="display:flex;align-items:center;gap:12px;">
+      <span style="font-size:14px;color:var(--col-text-light);" id="dash-profiel-info"></span>
+      <button class="btn btn-sm btn-secondary" onclick="showScreen('welcome-back-screen');renderWelcomeBack();">👤 Profiel</button>
+    </div>
+  </div>
+  <div class="dashboard-progress">
+    <div class="mascot-bubble" style="margin:0 0 16px 0;">
+      <span class="mascot-emoji">🤖</span>
+      <span class="mascot-text" id="dash-mascot-msg">Klaar om te leren?</span>
+    </div>
+    <div class="progress-label">
+      <span id="dash-progress-label">0 van 0 modules voltooid</span>
+      <span id="dash-progress-pct">0%</span>
+    </div>
+    <div class="progress-bar-container">
+      <div class="progress-bar-fill" id="dash-progress-bar" style="width:0%"></div>
+    </div>
+  </div>
+  <div id="module-grid" class="module-grid"></div>
+  <div class="dashboard-actions">
+    <button class="btn btn-success" onclick="downloadAttest()">📜 Download mijn attest</button>
+    <button class="btn btn-secondary btn-sm" onclick="showResetModal()">🔄 Opnieuw beginnen</button>
+  </div>
+  <div class="app-footer">AI Wegwijzer — Ontwikkeld voor leerkrachten in Vlaanderen</div>
+</div>
+</div>
+
+<!-- ===== MODULE SCREEN ===== -->
+<div id="module-screen" class="screen">
+<div class="container">
+  <button class="back-btn" onclick="showScreen('dashboard-screen');renderDashboard();">← Terug naar overzicht</button>
+  <div class="module-header">
+    <span class="module-emoji-lg" id="mod-emoji"></span>
+    <h2 id="mod-title"></h2>
+    <div id="mod-badge"></div>
+  </div>
+  <div class="module-nav">
+    <button class="module-nav-btn active" onclick="showModuleTab('intro')" id="tab-intro">📖 Introductie</button>
+    <button class="module-nav-btn" onclick="showModuleTab('inhoud')" id="tab-inhoud">📝 Inhoud</button>
+    <button class="module-nav-btn" onclick="showModuleTab('oefeningen')" id="tab-oefeningen">✏️ Oefeningen</button>
+  </div>
+  <div class="module-content-area" id="module-content-area"></div>
+</div>
+</div>
+
+<!-- ===== RESULT SCREEN ===== -->
+<div id="result-screen" class="screen">
+<div class="container" style="max-width:600px;">
+  <button class="back-btn" onclick="showScreen('dashboard-screen');renderDashboard();">← Terug naar overzicht</button>
+  <div class="result-hero" id="result-hero"></div>
+</div>
+</div>
+
+<!-- ===== RESET MODAL ===== -->
+<div class="modal-overlay" id="reset-modal">
+<div class="modal-content">
+  <h3>⚠️ Opnieuw beginnen?</h3>
+  <p>Al je voortgang wordt gewist. Dit kan niet ongedaan worden gemaakt. Weet je het zeker?</p>
+  <div class="modal-actions">
+    <button class="btn btn-secondary btn-sm" onclick="closeResetModal()">Annuleren</button>
+    <button class="btn btn-accent btn-sm" onclick="resetAlles()">Ja, wis alles</button>
+  </div>
+</div>
+</div>
+
+<script>
+// ============================================================
+// DATA: Alle modules
+// ============================================================
+const STORAGE_KEY = 'ai-wegwijzer-data';
+
+const mascotBegroetingen = [
+  "Fijn je weer te zien! Zullen we verdergaan?",
+  "Hé, daar ben je weer! Ik heb je gemist. Nou ja, ik ben een robot, maar toch!",
+  "Welkom terug! Ik heb ondertussen wat nieuwe weetjes voor je verzameld.",
+  "Goed dat je er bent! Samen worden we AI-slim.",
+  "Ah, jij weer! Mijn favoriete leerling. (Zeg dat niet tegen de anderen.)"
+];
+
+const mascotAanmoedigingen = {
+  start: [
+    "Wat fijn dat je begint! Elke expert was ooit een beginner. 🌱",
+    "Klaar voor een AI-avontuur? Ik doe mijn robotdansje van enthousiasme! 🕺",
+    "Eerste stap gezet! De rest is een fluitje van een cent. Of een piepje van een chip."
+  ],
+  halverwege: [
+    "Je bent al halfweg! Knap gedaan, ik ben trots op je. 🎉",
+    "Wow, je bent een echte doorbijtert! Ik overweeg om je een medaille te printen.",
+    "Halverwege! Even op adem komen? Of gaan we door? (Ik ben altijd klaar, ik ben een robot.)"
+  ],
+  bijna: [
+    "Nog even en je hebt alles afgerond! Je bent een AI-ster! ⭐",
+    "Zó dichtbij! Ik kan de eindstreep al zien. (Robots hebben goede ogen.)",
+    "Nog een klein stukje! Je doet het fantastisch."
+  ],
+  klaar: [
+    "🎊 Alle modules voltooid! Je bent officieel AI-geletterd! Ik buig diep.",
+    "Wauw, alles gedaan! Je mag jezelf nu een AI-held noemen. Of AI-heldin.",
+    "Proficiat! Je hebt het volledige leerpad doorlopen. Ik ben sprakeloos. (Zeldzaam voor een chatbot.)"
+  ]
+};
+
+const modules = [
+  // ===== MODULE 1: Wat is AI? =====
+  {
+    id: "module-1", nummer: 1, titel: "Wat is AI?", emoji: "🧠",
+    categorie: "basis",
+    zichtbaar: {
+      onderwijsniveau: ["basisonderwijs","secundair","buitengewoon","dko"],
+      beginniveau: ["beginner","gevorderd"]
+    },
+    intro: {
+      tekst: "In deze module ontdek je wat kunstmatige intelligentie (AI) eigenlijk is, hoe het werkt, en waarom het relevant is voor jou als leerkracht. Geen paniek, we houden het luchtig!",
+      mascotteTip: "Wist je dat het woord 'kunstmatige intelligentie' al in 1956 werd bedacht? Dat is ouder dan de meeste van je leerboeken! 📚",
+      leerdoelen: [
+        "Je kan uitleggen wat AI is in eenvoudige taal.",
+        "Je begrijpt het verschil tussen sterke en zwakke AI.",
+        "Je kan voorbeelden geven van AI in het dagelijks leven."
+      ]
+    },
+    secties: [
+      {
+        titel: "Wat is kunstmatige intelligentie?",
+        inhoud: `<p>Kunstmatige intelligentie (AI) is een verzamelnaam voor computersystemen die taken uitvoeren waarvoor normaal gezien menselijke intelligentie nodig is. Denk aan: tekst begrijpen, beelden herkennen, beslissingen nemen of zelfs creatief schrijven.</p>
+        <p>Belangrijk om te weten: AI <strong>denkt niet echt</strong> zoals een mens. Het zijn wiskundige modellen die getraind zijn op enorme hoeveelheden data. Een AI-chatbot die perfect Nederlands schrijft, begrijpt de taal niet zoals jij dat doet — het voorspelt heel goed welk woord er waarschijnlijk na het vorige komt.</p>
+        <div class="tip-box"><div class="tip-label">💡 Vergelijking</div>Stel je voor: een rekenmachine is heel goed in optellen, maar "begrijpt" getallen niet. Op dezelfde manier is een AI-taalmodel heel goed in taal produceren, maar "begrijpt" het de betekenis niet op de manier waarop wij dat doen.</div>`
+      },
+      {
+        titel: "Soorten AI",
+        inhoud: `<p>Er zijn verschillende manieren om AI in te delen. De eenvoudigste:</p>
+        <p><strong>Zwakke AI (Narrow AI)</strong> — Dit is alle AI die vandaag bestaat. Het kan één specifieke taak goed uitvoeren: een spamfilter, een schaakcomputer, ChatGPT. Maar een schaakcomputer kan niet ineens autorijden.</p>
+        <p><strong>Sterke AI (General AI)</strong> — Een hypothetische AI die alles kan wat een mens kan, en flexibel tussen taken kan wisselen. Dit bestaat vandaag <strong>nog niet</strong> en het is onzeker of en wanneer het zal bestaan.</p>
+        <div class="tip-box"><div class="tip-label">🤖 Wiz zegt:</div>Ik ben eerlijk: ik ben ook een zwakke AI. Ik kan je prima helpen met dit leerpad, maar vraag me niet om je auto in te parkeren. 🚗</div>`
+      },
+      {
+        titel: "AI in je dagelijks leven",
+        inhoud: `<p>Je gebruikt waarschijnlijk al vaker AI dan je denkt:</p>
+        <p>📱 <strong>Smartphone</strong>: autocorrectie, gezichtsherkenning, fotofilters<br>
+        🎵 <strong>Muziek & video</strong>: aanbevelingen op Spotify en Netflix<br>
+        🗺️ <strong>Navigatie</strong>: routeberekening in Google Maps of Waze<br>
+        📧 <strong>E-mail</strong>: spamfilter, slimme antwoordsuggesties<br>
+        🏠 <strong>Thuisassistenten</strong>: Siri, Google Assistent, Alexa</p>`,
+        gedifferentieerd: {
+          basisonderwijs: `<div class="example-box"><strong>🏫 In het basisonderwijs</strong>: Denk aan adaptieve leerplatformen zoals Bingel die oefeningen aanpassen aan het niveau van de leerling, of slimme zoekfuncties in educatieve apps.</div>`,
+          secundair: `<div class="example-box"><strong>🎓 In het secundair onderwijs</strong>: Leerlingen gebruiken vaak al AI-tools zonder het te beseffen: vertaalapps, spellingscontrole, of zelfs ChatGPT voor huiswerk. Dat maakt het extra belangrijk om er bewust mee om te gaan.</div>`,
+          buitengewoon: `<div class="example-box"><strong>💙 In het buitengewoon onderwijs</strong>: AI kan een krachtige bondgenoot zijn, bv. tekst-naar-spraak, beeldherkenning voor leerlingen met een visuele beperking, of voorleessoftware die zich aanpast aan het leesniveau.</div>`,
+          dko: `<div class="example-box"><strong>🎨 In het kunstonderwijs</strong>: AI wordt steeds vaker ingezet voor beeldgeneratie, muziekcompositie en creatieve experimenten. Het is een nieuw instrument in je creatieve gereedschapskist!</div>`
+        }
+      },
+      {
+        titel: "AI en onderwijs: kansen en aandachtspunten",
+        inhoud: `<p>AI biedt heel wat kansen voor het onderwijs: automatisch oefeningen genereren, feedback geven, differentiëren, administratie verlichten… Maar er zijn ook aandachtspunten.</p>
+        <div class="do-dont">
+          <div class="do-box">
+            <div class="do-label">✅ Kansen</div>
+            <p>Tijdbesparing bij lesvoorbereiding<br>Gedifferentieerd materiaal op maat<br>Snelle feedback voor leerlingen<br>Creatieve inspiratie</p>
+          </div>
+          <div class="dont-box">
+            <div class="do-label">⚠️ Aandachtspunten</div>
+            <p>AI kan fouten maken (hallucinaties)<br>Privacy van leerlingen beschermen<br>Kritisch blijven denken<br>De menselijke relatie blijft centraal</p>
+          </div>
+        </div>`
+      }
+    ],
+    bronnen: [
+      { titel: "Kenniscentrum Data & Maatschappij — AI-wegwijzer", url: "https://data-en-maatschappij.ai/" },
+      { titel: "Vlaamse AI Academie (VAIA)", url: "https://www.vaia.be/" },
+      { titel: "Kennisnet — AI in het onderwijs", url: "https://www.kennisnet.nl/" }
+    ],
+    oefeningen: [
+      {
+        type: "meerkeuze",
+        vraag: "Wat is de beste omschrijving van kunstmatige intelligentie (AI)?",
+        opties: [
+          "Een robot die zelfstandig kan denken en voelen",
+          "Computersystemen die taken uitvoeren waarvoor normaal menselijke intelligentie nodig is",
+          "Een computerprogramma dat altijd het juiste antwoord geeft",
+          "Software die alleen in smartphones zit"
+        ],
+        correct: 1,
+        feedback: {
+          correct: "Precies! AI is een verzamelnaam voor systemen die taken uitvoeren die normaal menselijke intelligentie vereisen.",
+          fout: "Niet helemaal. AI gaat over computersystemen die taken uitvoeren waarvoor normaal menselijke intelligentie nodig is. Het 'denkt' niet echt en maakt soms fouten."
+        }
+      },
+      {
+        type: "waar-onwaar",
+        vraag: "Sterke AI (General AI) die alles kan wat een mens kan, bestaat al.",
+        correct: false,
+        feedback: {
+          correct: "Goed zo! Sterke AI bestaat nog niet. Alle huidige AI is 'zwakke' of 'nauwe' AI, gespecialiseerd in specifieke taken.",
+          fout: "Helaas niet. Sterke AI is nog steeds hypothetisch. Alle AI die we vandaag kennen is 'zwakke' AI: goed in één specifiek ding."
+        }
+      },
+      {
+        type: "verbind",
+        vraag: "Verbind elk voorbeeld met het juiste type AI-toepassing:",
+        links: ["Spamfilter in e-mail", "Gezichtsherkenning op smartphone", "Aanbevelingen op Netflix"],
+        rechts: ["Tekstclassificatie", "Beeldherkenning", "Aanbevelingssysteem"],
+        correcteKoppeling: [0, 1, 2],
+        feedback: {
+          correct: "Perfect gematcht! Je herkent de verschillende vormen van AI al goed.",
+          fout: "Niet helemaal juist. Een spamfilter classificeert tekst, gezichtsherkenning is beeldherkenning, en Netflix gebruikt een aanbevelingssysteem."
+        }
+      },
+      {
+        type: "sorteer",
+        vraag: "Zet deze AI-concepten van eenvoudig naar complex:",
+        items: ["Spamfilter", "Autocorrectie", "Zelfrijdende auto", "ChatGPT"],
+        correcteVolgorde: [1, 0, 3, 2],
+        feedback: {
+          correct: "Goed gesorteerd! Van simpele regelgebaseerde AI tot complexe autonome systemen.",
+          fout: "De juiste volgorde is: Autocorrectie → Spamfilter → ChatGPT → Zelfrijdende auto. Elke stap is complexer dan de vorige."
+        }
+      },
+      {
+        type: "meerkeuze",
+        vraag: "Welke van deze uitspraken over AI in het onderwijs klopt?",
+        opties: [
+          "AI vervangt de leerkracht volledig",
+          "AI kan helpen bij differentiatie en tijdbesparing, maar de leerkracht blijft essentieel",
+          "AI-output is altijd betrouwbaar en hoeft niet gecontroleerd te worden",
+          "AI is alleen bruikbaar in het secundair onderwijs"
+        ],
+        correct: 1,
+        feedback: {
+          correct: "Helemaal juist! AI is een hulpmiddel, geen vervanging. De leerkracht blijft de spil.",
+          fout: "Niet juist. AI kan helpen bij differentiatie en tijdbesparing, maar de leerkracht blijft essentieel. AI-output moet altijd kritisch bekeken worden."
+        }
+      },
+      {
+        type: "invul",
+        vraag: "AI staat voor _____ intelligence.",
+        opties: ["Artificial", "Automatic", "Advanced", "Algorithmic"],
+        correct: 0,
+        feedback: {
+          correct: "Correct! AI staat voor Artificial Intelligence, oftewel kunstmatige intelligentie.",
+          fout: "Niet juist. AI staat voor Artificial Intelligence (kunstmatige intelligentie)."
+        }
+      },
+      {
+        type: "waar-onwaar",
+        vraag: "Een AI-chatbot begrijpt de betekenis van taal op dezelfde manier als een mens.",
+        correct: false,
+        feedback: {
+          correct: "Klopt! Een chatbot voorspelt welk woord waarschijnlijk na het vorige komt, maar begrijpt de betekenis niet echt zoals wij.",
+          fout: "Nee! Een AI-chatbot produceert taal door te voorspellen welk woord er waarschijnlijk volgt. Echt 'begrijpen' doet het niet."
+        }
+      }
+    ]
+  },
+
+  // ===== MODULE 2: AI-tools ontdekken =====
+  {
+    id: "module-2", nummer: 2, titel: "AI-tools ontdekken", emoji: "🔍",
+    categorie: "basis",
+    zichtbaar: {
+      onderwijsniveau: ["basisonderwijs","secundair","buitengewoon","dko"],
+      beginniveau: ["beginner","gevorderd","expert"]
+    },
+    intro: { tekst: "[INHOUD AANVULLEN] Ontdek welke AI-tools er bestaan en hoe je ze kan inzetten als leerkracht.", mascotteTip: "Er bestaan al meer dan 10.000 AI-tools! Geen paniek, ik help je de belangrijkste ontdekken. 🔍", leerdoelen: ["Je kan 5 AI-tools voor onderwijs benoemen.", "Je weet welke tools gratis beschikbaar zijn.", "Je kan een AI-tool uitproberen voor een lesdoel."] },
+    secties: [{ titel: "Overzicht AI-tools", inhoud: "<p>[INHOUD AANVULLEN] Deze sectie geeft een overzicht van populaire AI-tools voor leerkrachten.</p>" }],
+    bronnen: [{ titel: "Kenniscentrum Digisprong", url: "https://www.digisprong.be/" }],
+    oefeningen: [
+      { type: "meerkeuze", vraag: "[PLACEHOLDER] Welke tool is een AI-chatbot?", opties: ["ChatGPT", "PowerPoint", "Excel", "Google Maps"], correct: 0, feedback: { correct: "Juist!", fout: "ChatGPT is een AI-chatbot." } },
+      { type: "waar-onwaar", vraag: "[PLACEHOLDER] Alle AI-tools zijn gratis.", correct: false, feedback: { correct: "Juist!", fout: "Veel AI-tools hebben een betaalde versie." } },
+      { type: "meerkeuze", vraag: "[PLACEHOLDER] Waarvoor kan je AI NIET gebruiken?", opties: ["Samenvattingen maken","Toetsen verbeteren","Koffie zetten","Teksten vertalen"], correct: 2, feedback: { correct: "Correct!", fout: "AI kan (nog) geen koffie zetten!" } },
+      { type: "waar-onwaar", vraag: "[PLACEHOLDER] AI-tools geven altijd correcte informatie.", correct: false, feedback: { correct: "Goed zo!", fout: "AI kan fouten maken (hallucinaties)." } },
+      { type: "invul", vraag: "[PLACEHOLDER] Een AI die tekst genereert heet een _____.", opties: ["taalmodel", "database", "zoekmachine"], correct: 0, feedback: { correct: "Juist!", fout: "Het juiste antwoord is: taalmodel." } }
+    ]
+  },
+
+  // ===== MODULE 3: Ethiek, privacy & AI Act =====
+  {
+    id: "module-3", nummer: 3, titel: "Ethiek, privacy & de AI Act", emoji: "⚖️",
+    categorie: "basis",
+    zichtbaar: {
+      onderwijsniveau: ["basisonderwijs","secundair","buitengewoon","dko"],
+      beginniveau: ["beginner","gevorderd","expert"]
+    },
+    intro: { tekst: "[INHOUD AANVULLEN] Ethiek en privacy zijn fundamenteel bij het gebruik van AI in onderwijs.", mascotteTip: "Met grote AI-kracht komt grote verantwoordelijkheid! 🦸", leerdoelen: ["Je begrijpt de basisprincipes van AI-ethiek.", "Je kent de belangrijkste privacyregels rond AI in onderwijs.", "Je weet wat de Europese AI Act inhoudt."] },
+    secties: [{ titel: "AI en ethiek", inhoud: "<p>[INHOUD AANVULLEN]</p>" }, { titel: "Privacy in onderwijs", inhoud: "<p>[INHOUD AANVULLEN]</p>" }, { titel: "De Europese AI Act", inhoud: "<p>[INHOUD AANVULLEN]</p>" }],
+    bronnen: [{ titel: "Kenniscentrum Data & Maatschappij", url: "https://data-en-maatschappij.ai/" }, { titel: "AI Act informatie", url: "https://artificialintelligenceact.eu/" }],
+    oefeningen: [
+      { type: "meerkeuze", vraag: "[PLACEHOLDER] Welk principe is essentieel bij AI-ethiek?", opties: ["Snelheid","Transparantie","Winstmaximalisatie","Complexiteit"], correct: 1, feedback: { correct: "Juist!", fout: "Transparantie is een kernprincipe van AI-ethiek." } },
+      { type: "waar-onwaar", vraag: "[PLACEHOLDER] Je mag leerlinggegevens zomaar invoeren in ChatGPT.", correct: false, feedback: { correct: "Goed!", fout: "Nee! Leerlinggegevens zijn beschermd door de GDPR." } },
+      { type: "meerkeuze", vraag: "[PLACEHOLDER] De AI Act is wetgeving van…", opties: ["De VS","De Europese Unie","China","Japan"], correct: 1, feedback: { correct: "Correct!", fout: "De AI Act is Europese wetgeving." } },
+      { type: "waar-onwaar", vraag: "[PLACEHOLDER] AI-systemen in onderwijs worden als 'hoog risico' beschouwd in de AI Act.", correct: true, feedback: { correct: "Juist!", fout: "Onderwijs valt inderdaad onder de categorie 'hoog risico' in de AI Act." } },
+      { type: "invul", vraag: "[PLACEHOLDER] De Europese privacywetgeving heet de _____.", opties: ["GDPR","FBI","NASA","UNESCO"], correct: 0, feedback: { correct: "Juist!", fout: "De GDPR (AVG) beschermt onze persoonsgegevens." } }
+    ]
+  },
+
+  // ===== MODULE 4: Slim prompten =====
+  {
+    id: "module-4", nummer: 4, titel: "Slim prompten", emoji: "✍️",
+    categorie: "vaardigheid",
+    zichtbaar: {
+      onderwijsniveau: ["basisonderwijs","secundair","buitengewoon","dko"],
+      beginniveau: ["beginner","gevorderd","expert"]
+    },
+    intro: {
+      tekst: "Een goede prompt is het geheim van een goed AI-resultaat. In deze module leer je hoe je AI-tools effectief aanstuurt met duidelijke, gerichte opdrachten. Want: rommel erin = rommel eruit!",
+      mascotteTip: "Fun fact: het woord 'prompt' komt van het Latijnse 'promptus', wat 'klaar' of 'bereid' betekent. Net als jij na deze module! 💪",
+      leerdoelen: [
+        "Je begrijpt wat een prompt is en waarom het belangrijk is.",
+        "Je kan het verschil uitleggen tussen een vage en een effectieve prompt.",
+        "Je kan de TAAK-methode toepassen om betere prompts te schrijven."
+      ]
+    },
+    secties: [
+      {
+        titel: "Wat is een prompt?",
+        inhoud: `<p>Een <strong>prompt</strong> is de instructie die je aan een AI-tool geeft. Het is je vraag, opdracht of verzoek. De kwaliteit van je prompt bepaalt grotendeels de kwaliteit van het antwoord.</p>
+        <p>Vergelijk het met een opdracht geven aan een nieuwe collega: hoe duidelijker en specifieker je bent, hoe beter het resultaat.</p>
+        <div class="tip-box"><div class="tip-label">🤖 Wiz zegt:</div>Stel je voor dat je tegen een kok zegt: "Maak iets lekkers." Dan kan je alles krijgen, van soep tot sushi. Maar als je zegt: "Maak een vegetarische pasta met tomaat en basilicum voor 4 personen" — dan weet die kok precies wat je wil!</div>`
+      },
+      {
+        titel: "Vaag vs. effectief prompten",
+        inhoud: `<p>Kijk eens naar het verschil:</p>
+        <div class="do-dont">
+          <div class="dont-box">
+            <div class="do-label">❌ Vage prompts</div>
+            <p>"Maak een toets."<br>"Geef me info over klimaat."<br>"Schrijf een tekst voor mijn les."</p>
+          </div>
+          <div class="do-box">
+            <div class="do-label">✅ Effectieve prompts</div>
+            <p>"Maak een toets met 10 meerkeuzevragen over fotosynthese voor het 3e jaar secundair, niveau ASO."<br>"Geef een samenvatting van de oorzaken van klimaatverandering in max. 200 woorden, geschikt voor 12-jarigen."<br>"Schrijf een inleidende tekst van 100 woorden over de Eerste Wereldoorlog voor 6e leerjaar basisonderwijs."</p>
+          </div>
+        </div>
+        <p>Het verschil? <strong>Context, specificiteit en een duidelijk doel.</strong></p>`
+      },
+      {
+        titel: "De TAAK-methode",
+        inhoud: `<p>Een handig hulpmiddel om betere prompts te schrijven is de <strong>TAAK-methode</strong>:</p>
+        <p>📌 <strong>T</strong> — <strong>Taak</strong>: Wat moet de AI doen? (schrijven, samenvatten, vertalen, opstellen…)<br>
+        📌 <strong>A</strong> — <strong>Achtergrond</strong>: Voor wie is het? Wat is de context? (leeftijd, niveau, vak…)<br>
+        📌 <strong>A</strong> — <strong>Afbakening</strong>: Hoeveel? Hoe lang? Welke stijl? Welk format?<br>
+        📌 <strong>K</strong> — <strong>Kwaliteitscriteria</strong>: Wat maakt het resultaat goed? (toon, nauwkeurigheid, structuur…)</p>
+        <div class="example-box"><strong>Voorbeeld:</strong><br><em>"Schrijf een les-introductie <strong>[Taak]</strong> over breuken voor leerlingen van het 4e leerjaar basisonderwijs <strong>[Achtergrond]</strong>. Maak de tekst max. 150 woorden en gebruik een enthousiaste, speelse toon <strong>[Afbakening]</strong>. De tekst moet de leerlingen nieuwsgierig maken en één concreet voorbeeld uit het dagelijks leven bevatten <strong>[Kwaliteitscriteria]</strong>."</em></div>`,
+        gedifferentieerd: {
+          basisonderwijs: `<div class="example-box"><strong>🏫 Voorbeeld basisonderwijs:</strong><br>"Maak een werkblad [T] met 8 oefen-sommen over de maaltafels van 6, 7 en 8 voor leerlingen van het 4e leerjaar [A]. Gebruik speelse contextvragen met dieren of eten, max. 1 A4 [A]. Zorg voor oplopende moeilijkheidsgraad [K]."</div>`,
+          secundair: `<div class="example-box"><strong>🎓 Voorbeeld secundair onderwijs:</strong><br>"Stel 5 open vragen op [T] over 'Macbeth' van Shakespeare voor leerlingen 5e jaar ASO Engels [A]. Moeilijkheidsgraad: analyse en interpretatie, geen feitenvragen [A]. De vragen moeten hogere-orde denken stimuleren [K]."</div>`,
+          buitengewoon: `<div class="example-box"><strong>💙 Voorbeeld buitengewoon onderwijs:</strong><br>"Herschrijf deze tekst [T] in eenvoudiger Nederlands voor leerlingen met een lage leesvaardigheid, OV3-niveau [A]. Gebruik korte zinnen (max. 8 woorden), actieve werkwoorden en concrete woorden [A]. Voeg bij elke alinea een emoji toe die de inhoud ondersteunt [K]."</div>`,
+          dko: `<div class="example-box"><strong>🎨 Voorbeeld kunstonderwijs (DKO):</strong><br>"Genereer 5 creatieve opdrachten [T] rond het thema 'licht en schaduw' voor leerlingen beeldende kunst, 2e graad DKO [A]. Elke opdracht max. 50 woorden, gebruik verschillende technieken (houtskool, acryl, digitaal) [A]. De opdrachten moeten experimenteerruimte bieden [K]."</div>`
+        }
+      },
+      {
+        titel: "Veelgemaakte fouten bij prompten",
+        inhoud: `<p>Zelfs met de TAAK-methode in je achterhoofd, zijn er valkuilen:</p>
+        <p>🚫 <strong>Te vaag zijn</strong>: "Geef me iets over wiskunde" → specificeer altijd het onderwerp, de doelgroep en het format.<br>
+        🚫 <strong>Te veel tegelijk vragen</strong>: Splits complexe taken op in meerdere prompts.<br>
+        🚫 <strong>Blind vertrouwen op het resultaat</strong>: Controleer altijd de output! AI kan fouten maken.<br>
+        🚫 <strong>De context vergeten</strong>: Vermeld het onderwijsniveau, het vak, de leeftijd van de leerlingen.</p>
+        <div class="tip-box"><div class="tip-label">🤖 Wiz zegt:</div>Mijn gouden tip: begin eenvoudig en verfijn dan. Je kan altijd een vervolgprompt sturen als het resultaat niet perfect is. "Kan je dat korter maken?" of "Pas de toon aan voor jongere kinderen" — dat werkt prima!</div>`
+      }
+    ],
+    bronnen: [
+      { titel: "Kenniscentrum Digisprong — Prompting tips", url: "https://www.digisprong.be/" },
+      { titel: "Vlaamse AI Academie", url: "https://www.vaia.be/" },
+      { titel: "Kennisnet — AI in de les", url: "https://www.kennisnet.nl/" }
+    ],
+    oefeningen: [
+      {
+        type: "meerkeuze",
+        vraag: "Welke prompt zal het beste resultaat opleveren?",
+        opties: [
+          "Maak een toets.",
+          "Maak iets over planten.",
+          "Maak een toets met 10 meerkeuzevragen over fotosynthese voor 3e jaar secundair, niveau ASO.",
+          "Geef me vragen."
+        ],
+        correct: 2,
+        feedback: {
+          correct: "Precies! Hoe specifieker de prompt, hoe beter het resultaat. Je geeft taak, context en afbakening mee.",
+          fout: "De meest specifieke prompt levert het beste resultaat op. 'Maak een toets met 10 meerkeuzevragen over fotosynthese voor 3e jaar secundair' geeft de AI alle info die nodig is."
+        }
+      },
+      {
+        type: "sorteer",
+        vraag: "Zet de onderdelen van de TAAK-methode in de juiste volgorde:",
+        items: ["Kwaliteitscriteria", "Taak", "Afbakening", "Achtergrond"],
+        correcteVolgorde: [1, 3, 2, 0],
+        feedback: {
+          correct: "Perfect! TAAK: Taak → Achtergrond → Afbakening → Kwaliteitscriteria.",
+          fout: "De juiste volgorde is: Taak → Achtergrond → Afbakening → Kwaliteitscriteria. Dat spelt: TAAK!"
+        }
+      },
+      {
+        type: "verbind",
+        vraag: "Verbind elk TAAK-onderdeel met het juiste voorbeeld:",
+        links: ["Taak", "Achtergrond", "Afbakening", "Kwaliteitscriteria"],
+        rechts: ["Schrijf een samenvatting", "Voor leerlingen 2e jaar SO", "Max. 200 woorden", "Gebruik eenvoudige taal"],
+        correcteKoppeling: [0, 1, 2, 3],
+        feedback: {
+          correct: "Netjes! Je beheerst de TAAK-methode.",
+          fout: "Taak = wat moet de AI doen, Achtergrond = voor wie/context, Afbakening = hoeveel/hoe, Kwaliteitscriteria = hoe goed."
+        }
+      },
+      {
+        type: "waar-onwaar",
+        vraag: "Als een AI-tool een goed antwoord geeft, hoef je het niet meer te controleren.",
+        correct: false,
+        feedback: {
+          correct: "Goed! Altijd controleren. AI kan overtuigend fout zijn (hallucinaties).",
+          fout: "Helaas niet. AI kan fouten maken die er heel overtuigend uitzien. Controleer altijd het resultaat!"
+        }
+      },
+      {
+        type: "meerkeuze",
+        vraag: "Wat is een 'hallucinatie' in de context van AI?",
+        opties: [
+          "Wanneer de AI een grappig antwoord geeft",
+          "Wanneer de AI overtuigend onjuiste informatie genereert",
+          "Wanneer de AI je vraag niet begrijpt",
+          "Wanneer de AI vastloopt"
+        ],
+        correct: 1,
+        feedback: {
+          correct: "Juist! Een AI-hallucinatie is wanneer de AI heel overtuigend foutieve informatie presenteert als feit.",
+          fout: "Een 'hallucinatie' betekent dat de AI overtuigend onjuiste informatie genereert, alsof het een feit is. Daarom moet je altijd controleren!"
+        }
+      },
+      {
+        type: "invul",
+        vraag: "De T in de TAAK-methode staat voor _____.",
+        opties: ["Taak", "Taal", "Techniek", "Tekst"],
+        correct: 0,
+        feedback: {
+          correct: "Correct! T = Taak — wat moet de AI precies doen?",
+          fout: "De T staat voor Taak: wat moet de AI precies doen?"
+        }
+      },
+      {
+        type: "waar-onwaar",
+        vraag: "Het is beter om complexe opdrachten op te splitsen in meerdere prompts.",
+        correct: true,
+        feedback: {
+          correct: "Absoluut! Opsplitsen maakt het makkelijker voor de AI om goede output te leveren.",
+          fout: "Het is inderdaad beter om complexe taken op te splitsen. De AI presteert beter met gerichte, afgebakende opdrachten."
+        }
+      }
+    ]
+  },
+
+  // ===== MODULE 5: AI voor lesvoorbereiding =====
+  {
+    id: "module-5", nummer: 5, titel: "AI voor lesvoorbereiding", emoji: "📝",
+    categorie: "vaardigheid",
+    zichtbaar: {
+      onderwijsniveau: ["basisonderwijs","secundair","buitengewoon","dko"],
+      beginniveau: ["gevorderd","expert"]
+    },
+    intro: { tekst: "[INHOUD AANVULLEN] Leer hoe AI je kan helpen bij het voorbereiden van lessen.", mascotteTip: "Ik kan geen koffie zetten, maar ik kan wel je lesvoorbereiding versnellen! ☕", leerdoelen: ["Je kan AI inzetten voor het maken van werkbladen.", "Je weet hoe je een lesplan laat genereren.", "Je kan AI-gegenereerde content kritisch beoordelen."] },
+    secties: [{ titel: "AI als lesvoorbereider", inhoud: "<p>[INHOUD AANVULLEN]</p>" }],
+    bronnen: [{ titel: "Kenniscentrum Digisprong", url: "https://www.digisprong.be/" }],
+    oefeningen: [
+      { type: "meerkeuze", vraag: "[PLACEHOLDER] Wat is een goede prompt voor lesvoorbereiding?", opties: ["Maak een les","Maak een les over vulkanen voor groep 6, 45 min, met werkblad","Geef me ideeën","Les alsjeblieft"], correct: 1, feedback: { correct: "Juist!", fout: "Een specifieke prompt geeft het beste resultaat." } },
+      { type: "waar-onwaar", vraag: "[PLACEHOLDER] AI kan een volledig lesplan maken zonder menselijke controle.", correct: false, feedback: { correct: "Goed!", fout: "Je moet altijd het resultaat controleren." } },
+      { type: "meerkeuze", vraag: "[PLACEHOLDER] Wat hoort NIET bij een goede AI-lesopdracht?", opties: ["Het vak vermelden","Het niveau aangeven","Blind vertrouwen op de output","De doelgroep beschrijven"], correct: 2, feedback: { correct: "Correct!", fout: "Je moet altijd kritisch blijven." } },
+      { type: "waar-onwaar", vraag: "[PLACEHOLDER] AI kan helpen bij het differentiëren van lesmateriaal.", correct: true, feedback: { correct: "Juist!", fout: "AI kan zeer goed helpen bij differentiatie." } },
+      { type: "invul", vraag: "[PLACEHOLDER] AI kan een tekst herschrijven op een _____ leesniveau.", opties: ["lager","hoger","beter"], correct: 0, feedback: { correct: "Juist!", fout: "AI kan teksten op een lager leesniveau herschrijven." } }
+    ]
+  },
+
+  // ===== MODULE 6: AI om te differentiëren =====
+  {
+    id: "module-6", nummer: 6, titel: "AI om te differentiëren", emoji: "🎯",
+    categorie: "vaardigheid",
+    zichtbaar: {
+      onderwijsniveau: ["basisonderwijs","secundair","buitengewoon","dko"],
+      beginniveau: ["gevorderd","expert"]
+    },
+    intro: { tekst: "[INHOUD AANVULLEN] Differentiatie is een van de krachtigste toepassingen van AI in onderwijs.", mascotteTip: "Elke leerling is uniek, en AI kan je helpen om dat te ondersteunen! 🌈", leerdoelen: ["Je kan AI gebruiken om materiaal op maat te maken.", "Je begrijpt hoe AI kan helpen bij niveaudifferentiatie.", "Je kan gedifferentieerde oefeningen laten genereren."] },
+    secties: [{ titel: "Differentiëren met AI", inhoud: "<p>[INHOUD AANVULLEN]</p>" }],
+    bronnen: [{ titel: "Kennisnet — Differentiëren", url: "https://www.kennisnet.nl/" }],
+    oefeningen: [
+      { type: "meerkeuze", vraag: "[PLACEHOLDER] Wat is differentiatie?", opties: ["Iedereen dezelfde opdracht geven","Lesmateriaal aanpassen aan het niveau van de leerling","Alleen met slimme leerlingen werken","Extra huiswerk geven"], correct: 1, feedback: { correct: "Juist!", fout: "Differentiatie is het aanpassen van materiaal aan het niveau van de leerling." } },
+      { type: "waar-onwaar", vraag: "[PLACEHOLDER] AI kan dezelfde tekst automatisch op verschillende niveaus herschrijven.", correct: true, feedback: { correct: "Juist!", fout: "AI kan inderdaad teksten op verschillende niveaus herschrijven." } },
+      { type: "meerkeuze", vraag: "[PLACEHOLDER] Welke prompt helpt bij differentiatie?", opties: ["Maak een werkblad","Maak 3 versies van dit werkblad: basis, gemiddeld en uitdagend","Geef oefeningen","Differentieer"], correct: 1, feedback: { correct: "Correct!", fout: "Vraag specifiek om meerdere niveaus." } },
+      { type: "waar-onwaar", vraag: "[PLACEHOLDER] AI vervangt het professioneel oordeel van de leerkracht over leerlingniveaus.", correct: false, feedback: { correct: "Goed!", fout: "De leerkracht kent de leerlingen het best." } },
+      { type: "invul", vraag: "[PLACEHOLDER] AI kan helpen bij _____ door materiaal aan te passen aan individuele niveaus.", opties: ["differentiatie","selectie","evaluatie"], correct: 0, feedback: { correct: "Juist!", fout: "Het juiste antwoord is differentiatie." } }
+    ]
+  },
+
+  // ===== MODULE 7: AI-output kritisch beoordelen =====
+  {
+    id: "module-7", nummer: 7, titel: "AI-output kritisch beoordelen", emoji: "🔎",
+    categorie: "vaardigheid",
+    zichtbaar: {
+      onderwijsniveau: ["basisonderwijs","secundair","buitengewoon","dko"],
+      beginniveau: ["gevorderd","expert"]
+    },
+    intro: { tekst: "[INHOUD AANVULLEN] Leer om kritisch te kijken naar wat AI genereert.", mascotteTip: "Zelfs de beste AI maakt fouten. Ik kan het weten, ik ben er zelf één! 😅", leerdoelen: ["Je herkent veelvoorkomende AI-fouten.", "Je kan AI-output controleren op juistheid.", "Je weet wanneer je AI-output niet mag vertrouwen."] },
+    secties: [{ titel: "AI-fouten herkennen", inhoud: "<p>[INHOUD AANVULLEN]</p>" }],
+    bronnen: [{ titel: "Kenniscentrum Data & Maatschappij", url: "https://data-en-maatschappij.ai/" }],
+    oefeningen: [
+      { type: "meerkeuze", vraag: "[PLACEHOLDER] Wat is een AI-hallucinatie?", opties: ["Een grappig antwoord","Overtuigend onjuiste informatie","Een technische fout","Een visuele glitch"], correct: 1, feedback: { correct: "Juist!", fout: "Een hallucinatie is wanneer AI overtuigend onjuiste info genereert." } },
+      { type: "waar-onwaar", vraag: "[PLACEHOLDER] Als AI een bronverwijzing geeft, is die altijd betrouwbaar.", correct: false, feedback: { correct: "Goed!", fout: "AI kan bronnen verzinnen die niet bestaan." } },
+      { type: "meerkeuze", vraag: "[PLACEHOLDER] Wat moet je altijd doen met AI-output?", opties: ["Direct kopiëren","Kritisch controleren","Negeren","Afdrukken"], correct: 1, feedback: { correct: "Correct!", fout: "Altijd kritisch controleren!" } },
+      { type: "waar-onwaar", vraag: "[PLACEHOLDER] AI kan bevooroordeelde output genereren.", correct: true, feedback: { correct: "Juist!", fout: "AI kan inderdaad bias bevatten." } },
+      { type: "invul", vraag: "[PLACEHOLDER] Wanneer AI overtuigend foutieve info geeft, noemen we dat een _____.", opties: ["hallucinatie","update","download"], correct: 0, feedback: { correct: "Juist!", fout: "Dit noemen we een hallucinatie." } }
+    ]
+  },
+
+  // ===== MODULE 8: AI & evaluatie =====
+  {
+    id: "module-8", nummer: 8, titel: "AI & evaluatie", emoji: "📊",
+    categorie: "expert",
+    zichtbaar: {
+      onderwijsniveau: ["basisonderwijs","secundair","buitengewoon","dko"],
+      beginniveau: ["expert"]
+    },
+    intro: { tekst: "[INHOUD AANVULLEN] Hoe kan AI je helpen bij het evalueren van leerlingen?", mascotteTip: "Evalueren is meer dan punten geven. AI kan je helpen met het volledige plaatje! 📊", leerdoelen: ["Je kan AI inzetten voor formatieve evaluatie.", "Je begrijpt de beperkingen van AI bij evaluatie.", "Je kan evaluatiecriteria laten genereren."] },
+    secties: [{ titel: "AI en evaluatie", inhoud: "<p>[INHOUD AANVULLEN]</p>" }],
+    bronnen: [{ titel: "Kennisnet — Evaluatie", url: "https://www.kennisnet.nl/" }],
+    oefeningen: [
+      { type: "meerkeuze", vraag: "[PLACEHOLDER] Waarvoor kan AI helpen bij evaluatie?", opties: ["Rubrics maken","Leerlingen opvoeden","Ouders bellen","Klas poetsen"], correct: 0, feedback: { correct: "Juist!", fout: "AI kan helpen bij het maken van rubrics." } },
+      { type: "waar-onwaar", vraag: "[PLACEHOLDER] AI kan volledige toetsen automatisch verbeteren zonder menselijke controle.", correct: false, feedback: { correct: "Goed!", fout: "Menselijke controle blijft nodig." } },
+      { type: "meerkeuze", vraag: "[PLACEHOLDER] Wat is formatieve evaluatie?", opties: ["Eindevaluatie","Tussentijdse evaluatie om bij te sturen","Zelfstandig leren","Rapport maken"], correct: 1, feedback: { correct: "Correct!", fout: "Formatieve evaluatie is tussentijds en gericht op bijsturen." } },
+      { type: "waar-onwaar", vraag: "[PLACEHOLDER] AI kan feedback formuleren op leerlingantwoorden.", correct: true, feedback: { correct: "Juist!", fout: "AI kan inderdaad feedback helpen formuleren." } },
+      { type: "invul", vraag: "[PLACEHOLDER] Een beoordelingsraster met criteria en niveaus heet een _____.", opties: ["rubric","syllabus","curriculum"], correct: 0, feedback: { correct: "Juist!", fout: "Het juiste antwoord is rubric." } }
+    ]
+  },
+
+  // ===== MODULE 9: AI-beleid op school =====
+  {
+    id: "module-9", nummer: 9, titel: "AI-beleid op school", emoji: "🏛️",
+    categorie: "expert",
+    zichtbaar: {
+      onderwijsniveau: ["basisonderwijs","secundair","buitengewoon","dko"],
+      beginniveau: ["expert"]
+    },
+    intro: { tekst: "[INHOUD AANVULLEN] Hoe zet je een AI-beleid op voor je school?", mascotteTip: "Een goed beleid is als een landkaart: het geeft richting zonder elke stap voor te schrijven. 🗺️", leerdoelen: ["Je begrijpt waarom een AI-beleid nodig is.", "Je kent de bouwstenen van een schoolbreed AI-beleid.", "Je kan een startvoorstel voor AI-beleid opstellen."] },
+    secties: [{ titel: "Waarom AI-beleid?", inhoud: "<p>[INHOUD AANVULLEN]</p>" }],
+    bronnen: [{ titel: "Digitaal Vlaanderen", url: "https://www.digitaalvlaanderen.be/" }, { titel: "Kenniscentrum Data & Maatschappij", url: "https://data-en-maatschappij.ai/" }],
+    oefeningen: [
+      { type: "meerkeuze", vraag: "[PLACEHOLDER] Waarom is een AI-beleid op school belangrijk?", opties: ["Het is verplicht","Het biedt richting en duidelijkheid","Omdat de directeur het wil","Om AI te verbieden"], correct: 1, feedback: { correct: "Juist!", fout: "Een AI-beleid biedt richting en duidelijkheid." } },
+      { type: "waar-onwaar", vraag: "[PLACEHOLDER] Een AI-beleid moet heel strikt zijn en alles verbieden.", correct: false, feedback: { correct: "Goed!", fout: "Een goed beleid geeft richting en ruimte, geen verboden." } },
+      { type: "meerkeuze", vraag: "[PLACEHOLDER] Wie moet betrokken worden bij het AI-beleid?", opties: ["Alleen de ICT-coördinator","Het volledige schoolteam","Alleen de directie","Alleen de leerkrachten"], correct: 1, feedback: { correct: "Correct!", fout: "Het volledige schoolteam moet betrokken worden." } },
+      { type: "waar-onwaar", vraag: "[PLACEHOLDER] Een AI-beleid is een levend document dat regelmatig bijgewerkt wordt.", correct: true, feedback: { correct: "Juist!", fout: "Een AI-beleid evolueert mee met de technologie." } },
+      { type: "invul", vraag: "[PLACEHOLDER] Een AI-beleid biedt _____ en duidelijkheid voor het hele schoolteam.", opties: ["richting","plezier","controle"], correct: 0, feedback: { correct: "Juist!", fout: "Een AI-beleid biedt richting en duidelijkheid." } }
+    ]
+  },
+
+  // ===== MODULE 10: AI & specifieke onderwijsbehoeften =====
+  {
+    id: "module-10", nummer: 10, titel: "AI & specifieke onderwijsbehoeften", emoji: "💙",
+    categorie: "specifiek",
+    zichtbaar: {
+      onderwijsniveau: ["buitengewoon"],
+      beginniveau: ["gevorderd","expert"]
+    },
+    intro: { tekst: "[INHOUD AANVULLEN] AI kan een krachtige bondgenoot zijn in het buitengewoon onderwijs.", mascotteTip: "Inclusie is mijn favoriet woord. Oké, na 'robot'. En 'pizza'. 🍕", leerdoelen: ["Je kan AI inzetten voor individuele handelingsplannen.", "Je kent AI-tools voor specifieke onderwijsbehoeften.", "Je begrijpt hoe AI communicatie kan ondersteunen."] },
+    secties: [{ titel: "AI in het buitengewoon onderwijs", inhoud: "<p>[INHOUD AANVULLEN]</p>" }],
+    bronnen: [{ titel: "Kenniscentrum Digisprong", url: "https://www.digisprong.be/" }],
+    oefeningen: [
+      { type: "meerkeuze", vraag: "[PLACEHOLDER] Hoe kan AI helpen bij specifieke onderwijsbehoeften?", opties: ["Materiaal aanpassen op maat","De diagnose stellen","De therapeut vervangen","Ouders informeren"], correct: 0, feedback: { correct: "Juist!", fout: "AI helpt bij het aanpassen van materiaal." } },
+      { type: "waar-onwaar", vraag: "[PLACEHOLDER] AI kan tekst-naar-spraak omzetten voor leerlingen met leesproblemen.", correct: true, feedback: { correct: "Juist!", fout: "AI kan inderdaad tekst voorlezen." } },
+      { type: "meerkeuze", vraag: "[PLACEHOLDER] Wat is een handelingsplan?", opties: ["Een lesplan","Een individueel plan met doelen per leerling","Een schoolreglement","Een curriculum"], correct: 1, feedback: { correct: "Correct!", fout: "Een handelingsplan beschrijft individuele doelen per leerling." } },
+      { type: "waar-onwaar", vraag: "[PLACEHOLDER] AI kan een volledig handelingsplan opstellen zonder input van de leerkracht.", correct: false, feedback: { correct: "Goed!", fout: "De leerkracht kent de leerling en moet altijd input geven." } },
+      { type: "invul", vraag: "[PLACEHOLDER] AI kan teksten aanpassen door ze te vereenvoudigen naar een _____ taalniveau.", opties: ["lager","hoger","gelijk"], correct: 0, feedback: { correct: "Juist!", fout: "AI kan teksten naar een lager taalniveau omzetten." } }
+    ]
+  },
+
+  // ===== MODULE 11: AI & het creatief proces =====
+  {
+    id: "module-11", nummer: 11, titel: "AI & het creatief proces", emoji: "🎨",
+    categorie: "specifiek",
+    zichtbaar: {
+      onderwijsniveau: ["dko"],
+      beginniveau: ["gevorderd","expert"]
+    },
+    intro: { tekst: "[INHOUD AANVULLEN] Ontdek hoe AI het creatief proces kan verrijken.", mascotteTip: "Ik ben dan wel een robot, maar ik apprecieer kunst enorm. Vooral pixelkunst! 🎨", leerdoelen: ["Je kan AI als inspiratiebron gebruiken in creatieve vakken.", "Je begrijpt de ethische vragen rond AI en creativiteit.", "Je kan AI-tools inzetten voor beeldend en muzikaal werk."] },
+    secties: [{ titel: "AI en creativiteit", inhoud: "<p>[INHOUD AANVULLEN]</p>" }],
+    bronnen: [{ titel: "Vlaamse AI Academie", url: "https://www.vaia.be/" }],
+    oefeningen: [
+      { type: "meerkeuze", vraag: "[PLACEHOLDER] Hoe kan AI het creatief proces ondersteunen?", opties: ["Door het volledig over te nemen","Als inspiratiebron en experimenteertool","Door kunstenaars te vervangen","Alleen voor muziek"], correct: 1, feedback: { correct: "Juist!", fout: "AI is een hulpmiddel en inspiratiebron." } },
+      { type: "waar-onwaar", vraag: "[PLACEHOLDER] AI-gegenereerde kunst kan auteursrechtelijke vragen oproepen.", correct: true, feedback: { correct: "Juist!", fout: "Auteursrecht bij AI-kunst is een lopend debat." } },
+      { type: "meerkeuze", vraag: "[PLACEHOLDER] Wat is de beste manier om AI in te zetten bij creatieve opdrachten?", opties: ["Leerlingen laten kopiëren","Als vertrekpunt voor eigen creatie","De leerkracht vervangt door AI","Alleen voor theorie"], correct: 1, feedback: { correct: "Correct!", fout: "AI als vertrekpunt voor eigen creatie is de beste aanpak." } },
+      { type: "waar-onwaar", vraag: "[PLACEHOLDER] Leerlingen moeten leren om AI-beelden kritisch te analyseren.", correct: true, feedback: { correct: "Juist!", fout: "Kritische analyse van AI-beelden is een essentiële vaardigheid." } },
+      { type: "invul", vraag: "[PLACEHOLDER] AI kan dienen als _____ voor creatieve opdrachten.", opties: ["inspiratiebron","vervanging","uitdaging"], correct: 0, feedback: { correct: "Juist!", fout: "AI is een inspiratiebron." } }
+    ]
+  },
+
+  // ===== MODULE 12: AI & beeldgeneratie =====
+  {
+    id: "module-12", nummer: 12, titel: "AI & beeldgeneratie", emoji: "🖼️",
+    categorie: "specifiek",
+    zichtbaar: {
+      onderwijsniveau: ["basisonderwijs","secundair","buitengewoon","dko"],
+      beginniveau: ["gevorderd","expert"]
+    },
+    intro: { tekst: "[INHOUD AANVULLEN] Leer hoe AI beelden kan genereren en hoe je dat kan inzetten in je lessen.", mascotteTip: "Ik heb ooit een zelfportret laten genereren door AI. Het resultaat? Een broodrooster met ogen. Niet helemaal raak. 😂", leerdoelen: ["Je begrijpt hoe beeldgeneratie met AI werkt.", "Je kent de mogelijkheden en beperkingen.", "Je kan een AI-beeldgenerator gebruiken voor lesmateriaal."] },
+    secties: [{ titel: "Hoe werkt beeldgeneratie?", inhoud: "<p>[INHOUD AANVULLEN]</p>" }],
+    bronnen: [{ titel: "Vlaamse AI Academie", url: "https://www.vaia.be/" }, { titel: "Kenniscentrum Data & Maatschappij", url: "https://data-en-maatschappij.ai/" }],
+    oefeningen: [
+      { type: "meerkeuze", vraag: "[PLACEHOLDER] Hoe genereert AI beelden?", opties: ["Het zoekt op Google","Het maakt foto's","Het voorspelt pixels op basis van tekstbeschrijvingen","Het kopieert bestaande beelden"], correct: 2, feedback: { correct: "Juist!", fout: "AI genereert beelden op basis van patronen geleerd uit data." } },
+      { type: "waar-onwaar", vraag: "[PLACEHOLDER] AI-gegenereerde beelden zijn altijd realistisch en correct.", correct: false, feedback: { correct: "Goed!", fout: "AI-beelden bevatten vaak fouten (bv. te veel vingers)." } },
+      { type: "meerkeuze", vraag: "[PLACEHOLDER] Wat is belangrijk bij een prompt voor beeldgeneratie?", opties: ["Zo kort mogelijk","Zo lang mogelijk","Beschrijvend en specifiek","Alleen kleuren noemen"], correct: 2, feedback: { correct: "Correct!", fout: "Een beschrijvende en specifieke prompt geeft het beste resultaat." } },
+      { type: "waar-onwaar", vraag: "[PLACEHOLDER] Je mag AI-gegenereerde beelden altijd vrij gebruiken.", correct: false, feedback: { correct: "Juist!", fout: "De regels rond gebruik van AI-beelden variëren per tool en context." } },
+      { type: "invul", vraag: "[PLACEHOLDER] Een tekstbeschrijving om een AI-beeld te genereren heet een _____.", opties: ["prompt","filter","code"], correct: 0, feedback: { correct: "Juist!", fout: "Een prompt is de tekstbeschrijving die je meegeeft." } }
+    ]
+  }
+];
+
+// ============================================================
+// APP STATE & LOCALSTORAGE
+// ============================================================
+let appData = null;
+let currentModuleId = null;
+let currentTab = 'intro';
+let quizState = { current: 0, answers: [], submitted: false };
+
+function loadData() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) { appData = JSON.parse(raw); return true; }
+  } catch(e) {}
+  return false;
+}
+function saveData() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+}
+function resetData() {
+  localStorage.removeItem(STORAGE_KEY);
+  appData = null;
+}
+
+// ============================================================
+// NAVIGATION
+// ============================================================
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+function showResetModal() {
+  document.getElementById('reset-modal').classList.add('active');
+}
+function closeResetModal() {
+  document.getElementById('reset-modal').classList.remove('active');
+}
+function resetAlles() {
+  closeResetModal();
+  resetData();
+  showScreen('welcome-screen');
+}
+
+// ============================================================
+// WELCOME / PROFIEL
+// ============================================================
+let selectedOnderwijs = null;
+let selectedNiveau = null;
+
+document.querySelectorAll('.onderwijs-option').forEach(opt => {
+  opt.addEventListener('click', () => {
+    document.querySelectorAll('.onderwijs-option').forEach(o => o.classList.remove('selected'));
+    opt.classList.add('selected');
+    selectedOnderwijs = opt.dataset.value;
+  });
+});
+
+document.querySelectorAll('.niveau-card').forEach(card => {
+  card.addEventListener('click', () => {
+    document.querySelectorAll('.niveau-card').forEach(c => c.classList.remove('selected'));
+    card.classList.add('selected');
+    selectedNiveau = card.dataset.value;
+  });
+});
+
+function startLeerpad() {
+  let valid = true;
+  const vn = document.getElementById('inp-voornaam');
+  const nm = document.getElementById('inp-naam');
+  const sc = document.getElementById('inp-school');
+
+  [vn, nm, sc].forEach(inp => {
+    const fg = inp.closest('.form-group');
+    if (!inp.value.trim()) { fg.classList.add('has-error'); valid = false; }
+    else { fg.classList.remove('has-error'); }
+  });
+
+  const errO = document.getElementById('err-onderwijs');
+  if (!selectedOnderwijs) { errO.style.display = 'block'; valid = false; }
+  else { errO.style.display = 'none'; }
+
+  const errN = document.getElementById('err-niveau');
+  if (!selectedNiveau) { errN.style.display = 'block'; valid = false; }
+  else { errN.style.display = 'none'; }
+
+  if (!valid) return;
+
+  appData = {
+    profiel: {
+      voornaam: vn.value.trim(),
+      naam: nm.value.trim(),
+      school: sc.value.trim(),
+      onderwijsniveau: selectedOnderwijs,
+      beginniveau: selectedNiveau
+    },
+    modules: {}
+  };
+  saveData();
+  showScreen('dashboard-screen');
+  renderDashboard();
+}
+
+// ============================================================
+// WELCOME BACK
+// ============================================================
+function renderWelcomeBack() {
+  document.getElementById('wb-naam').textContent = appData.profiel.voornaam;
+  document.getElementById('wb-school').textContent = appData.profiel.school;
+  const msgs = mascotBegroetingen;
+  document.getElementById('wb-mascot-msg').textContent = msgs[Math.floor(Math.random() * msgs.length)];
+}
+
+// ============================================================
+// DASHBOARD
+// ============================================================
+function getVisibleModules() {
+  const p = appData.profiel;
+  return modules.filter(m =>
+    m.zichtbaar.onderwijsniveau.includes(p.onderwijsniveau) &&
+    m.zichtbaar.beginniveau.includes(p.beginniveau)
+  );
+}
+
+function renderDashboard() {
+  const visible = getVisibleModules();
+  const completed = visible.filter(m => appData.modules[m.id]?.status === 'voltooid').length;
+  const total = visible.length;
+  const pct = total > 0 ? Math.round((completed / total) * 100) : 0;
+
+  document.getElementById('dash-progress-label').textContent = `${completed} van ${total} modules voltooid`;
+  document.getElementById('dash-progress-pct').textContent = `${pct}%`;
+  document.getElementById('dash-progress-bar').style.width = `${pct}%`;
+
+  const niveauLabels = { basisonderwijs:'Basisonderwijs', secundair:'Secundair', buitengewoon:'Buitengewoon onderwijs', dko:'Kunstonderwijs (DKO)' };
+  const beginLabels = { beginner:'🌱 Beginner', gevorderd:'🌿 Gevorderd', expert:'🌳 Expert' };
+  document.getElementById('dash-profiel-info').textContent = `${appData.profiel.voornaam} • ${niveauLabels[appData.profiel.onderwijsniveau]} • ${beginLabels[appData.profiel.beginniveau]}`;
+
+  // Mascot message
+  let mascotMsgs;
+  if (completed === 0) mascotMsgs = mascotAanmoedigingen.start;
+  else if (pct < 50) mascotMsgs = mascotAanmoedigingen.start;
+  else if (pct < 80) mascotMsgs = mascotAanmoedigingen.halverwege;
+  else if (pct < 100) mascotMsgs = mascotAanmoedigingen.bijna;
+  else mascotMsgs = mascotAanmoedigingen.klaar;
+  document.getElementById('dash-mascot-msg').textContent = mascotMsgs[Math.floor(Math.random() * mascotMsgs.length)];
+
+  // Module grid
+  const grid = document.getElementById('module-grid');
+  grid.innerHTML = '';
+
+  const catOrder = ['basis','vaardigheid','expert','specifiek'];
+  const catNames = { basis: '📘 Basismodules', vaardigheid: '⚡ Vaardigheidsmodules', expert: '🏆 Expertmodules', specifiek: '🎯 Niveauspecifieke modules' };
+
+  catOrder.forEach(cat => {
+    const catModules = visible.filter(m => m.categorie === cat);
+    if (catModules.length === 0) return;
+
+    const label = document.createElement('div');
+    label.className = 'category-label';
+    label.textContent = catNames[cat];
+    grid.appendChild(label);
+
+    catModules.forEach(m => {
+      const status = appData.modules[m.id];
+      const card = document.createElement('div');
+      card.className = 'module-card';
+      card.dataset.cat = m.categorie;
+      card.onclick = () => openModule(m.id);
+
+      let statusHTML = '';
+      if (!status || status.status === 'nieuw') {
+        statusHTML = '<span class="module-status status-nieuw">🆕 Nog niet gestart</span>';
+      } else if (status.status === 'bezig') {
+        statusHTML = '<span class="module-status status-bezig">🔄 Bezig</span>';
+      } else if (status.status === 'voltooid') {
+        statusHTML = `<span class="module-status status-voltooid">✅ Voltooid (${status.score}%)</span>`;
+      }
+
+      const catBadge = { basis:'badge-basis', vaardigheid:'badge-vaardigheid', expert:'badge-expert', specifiek:'badge-specifiek' };
+      const catLabel = { basis:'Basis', vaardigheid:'Vaardigheid', expert:'Expert', specifiek:'Specifiek' };
+
+      card.innerHTML = `
+        <span class="module-emoji">${m.emoji}</span>
+        <div class="module-title">Module ${m.nummer}: ${m.titel}</div>
+        <span class="badge ${catBadge[m.categorie]}">${catLabel[m.categorie]}</span>
+        <div style="margin-top:12px;">${statusHTML}</div>
+      `;
+      grid.appendChild(card);
+    });
+  });
+}
+
+// ============================================================
+// MODULE VIEW
+// ============================================================
+function openModule(moduleId) {
+  currentModuleId = moduleId;
+  const m = modules.find(mod => mod.id === moduleId);
+  if (!m) return;
+
+  // Set status to bezig if not yet started
+  if (!appData.modules[moduleId] || appData.modules[moduleId].status === 'nieuw') {
+    appData.modules[moduleId] = { status: 'bezig', score: null, datum: null };
+    saveData();
+  }
+
+  document.getElementById('mod-emoji').textContent = m.emoji;
+  document.getElementById('mod-title').textContent = `Module ${m.nummer}: ${m.titel}`;
+
+  const catBadge = { basis:'badge-basis', vaardigheid:'badge-vaardigheid', expert:'badge-expert', specifiek:'badge-specifiek' };
+  const catLabel = { basis:'Basis', vaardigheid:'Vaardigheid', expert:'Expert', specifiek:'Specifiek' };
+  document.getElementById('mod-badge').innerHTML = `<span class="badge ${catBadge[m.categorie]}">${catLabel[m.categorie]}</span>`;
+
+  showModuleTab('intro');
+  showScreen('module-screen');
+
+  // Reset nav
+  document.querySelectorAll('.module-nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-intro').classList.add('active');
+}
+
+function showModuleTab(tab) {
+  currentTab = tab;
+  document.querySelectorAll('.module-nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + tab).classList.add('active');
+
+  const m = modules.find(mod => mod.id === currentModuleId);
+  const area = document.getElementById('module-content-area');
+
+  if (tab === 'intro') {
+    area.innerHTML = `
+      <div class="mascot-bubble">
+        <span class="mascot-emoji">🤖</span>
+        <span class="mascot-text">${m.intro.mascotteTip}</span>
+      </div>
+      <p style="font-size:16px;margin:20px 0;">${m.intro.tekst}</p>
+      <h3 class="section-title">🎯 Leerdoelen</h3>
+      <ul class="leerdoelen-list">
+        ${m.intro.leerdoelen.map(l => `<li>${l}</li>`).join('')}
+      </ul>
+    `;
+  } else if (tab === 'inhoud') {
+    const niveau = appData.profiel.onderwijsniveau;
+    let html = '';
+    m.secties.forEach(s => {
+      html += `<h3 class="section-title">${s.titel}</h3><div class="content-section">${s.inhoud}</div>`;
+      if (s.gedifferentieerd && s.gedifferentieerd[niveau]) {
+        html += s.gedifferentieerd[niveau];
+      }
+    });
+    html += `<h3 class="section-title" style="margin-top:32px;">📚 Extra bronnen</h3><div class="bronnen-list">`;
+    m.bronnen.forEach(b => {
+      html += `<a href="${b.url}" target="_blank" rel="noopener" class="bron-link">🔗 ${b.titel}</a>`;
+    });
+    html += `</div>`;
+    area.innerHTML = html;
+  } else if (tab === 'oefeningen') {
+    startQuiz(m);
+  }
+}
+
+// ============================================================
+// QUIZ ENGINE
+// ============================================================
+function startQuiz(m) {
+  quizState = { current: 0, answers: new Array(m.oefeningen.length).fill(null), submitted: false, checked: new Array(m.oefeningen.length).fill(false) };
+  renderQuizQuestion(m);
+}
+
+function renderQuizQuestion(m) {
+  const area = document.getElementById('module-content-area');
+  const q = m.oefeningen[quizState.current];
+  const idx = quizState.current;
+  const total = m.oefeningen.length;
+  const pct = Math.round(((idx) / total) * 100);
+
+  let html = `
+    <div class="quiz-progress">
+      <span class="quiz-progress-text">Vraag ${idx + 1} / ${total}</span>
+      <div class="quiz-progress-bar progress-bar-container" style="flex:1;">
+        <div class="progress-bar-fill" style="width:${pct}%"></div>
+      </div>
+    </div>
+    <div class="quiz-question-text">${q.vraag}</div>
+  `;
+
+  const isChecked = quizState.checked[idx];
+
+  if (q.type === 'meerkeuze') {
+    html += renderMeerkeuze(q, idx, isChecked);
+  } else if (q.type === 'waar-onwaar') {
+    html += renderWaarOnwaar(q, idx, isChecked);
+  } else if (q.type === 'sorteer') {
+    html += renderSorteer(q, idx, isChecked);
+  } else if (q.type === 'verbind') {
+    html += renderVerbind(q, idx, isChecked);
+  } else if (q.type === 'invul') {
+    html += renderInvul(q, idx, isChecked);
+  }
+
+  // Feedback area
+  html += `<div class="quiz-feedback" id="quiz-feedback"></div>`;
+
+  // Actions
+  html += `<div class="quiz-actions">`;
+  if (!isChecked) {
+    html += `<button class="btn btn-primary" onclick="checkAnswer()">✔️ Controleer</button>`;
+  } else {
+    if (idx < total - 1) {
+      html += `<button class="btn btn-primary" onclick="nextQuestion()">Volgende vraag →</button>`;
+    } else {
+      html += `<button class="btn btn-success" onclick="finishQuiz()">📊 Bekijk resultaat</button>`;
+    }
+  }
+  html += `</div>`;
+
+  area.innerHTML = html;
+
+  // Initialize sortable if needed
+  if (q.type === 'sorteer' && !isChecked) {
+    setTimeout(() => {
+      const el = document.getElementById('sortable-list');
+      if (el && typeof Sortable !== 'undefined') {
+        Sortable.create(el, { animation: 150, handle: '.drag-handle', ghostClass: 'sortable-ghost' });
+      }
+    }, 100);
+  }
+
+  // Initialize verbind state
+  if (q.type === 'verbind' && !isChecked) {
+    window._verbindState = { leftSelected: null, matches: quizState.answers[idx] || {} };
+  }
+}
+
+function renderMeerkeuze(q, idx, isChecked) {
+  const letters = ['A','B','C','D'];
+  let html = '<div class="quiz-options">';
+  q.opties.forEach((opt, i) => {
+    let cls = 'quiz-option';
+    if (isChecked) {
+      if (i === q.correct) cls += ' correct';
+      else if (quizState.answers[idx] === i) cls += ' wrong';
+    } else if (quizState.answers[idx] === i) {
+      cls += ' selected';
+    }
+    html += `<div class="${cls}" onclick="selectMeerkeuze(${idx}, ${i})" data-idx="${i}">
+      <span class="option-marker">${letters[i]}</span>
+      <span>${opt}</span>
+    </div>`;
+  });
+  html += '</div>';
+  return html;
+}
+
+function selectMeerkeuze(qIdx, optIdx) {
+  if (quizState.checked[qIdx]) return;
+  quizState.answers[qIdx] = optIdx;
+  const m = modules.find(mod => mod.id === currentModuleId);
+  renderQuizQuestion(m);
+}
+
+function renderWaarOnwaar(q, idx, isChecked) {
+  let htmlW = 'quiz-wo-btn';
+  let htmlO = 'quiz-wo-btn';
+  if (isChecked) {
+    if (q.correct === true) { htmlW += ' correct'; if (quizState.answers[idx] === false) htmlO += ' wrong'; }
+    else { htmlO += ' correct'; if (quizState.answers[idx] === true) htmlW += ' wrong'; }
+  } else {
+    if (quizState.answers[idx] === true) htmlW += ' selected';
+    if (quizState.answers[idx] === false) htmlO += ' selected';
+  }
+  return `<div class="quiz-wo-options">
+    <button class="${htmlW}" onclick="selectWaarOnwaar(${idx}, true)">✅ Waar</button>
+    <button class="${htmlO}" onclick="selectWaarOnwaar(${idx}, false)">❌ Onwaar</button>
+  </div>`;
+}
+
+function selectWaarOnwaar(qIdx, val) {
+  if (quizState.checked[qIdx]) return;
+  quizState.answers[qIdx] = val;
+  const m = modules.find(mod => mod.id === currentModuleId);
+  renderQuizQuestion(m);
+}
+
+function renderSorteer(q, idx, isChecked) {
+  const currentOrder = quizState.answers[idx] || q.items.map((_, i) => i);
+  let html = `<div class="sortable-list" id="sortable-list">`;
+  currentOrder.forEach(i => {
+    html += `<div class="sortable-item" data-idx="${i}">
+      <span class="drag-handle">☰</span>
+      <span>${q.items[i]}</span>
+    </div>`;
+  });
+  html += '</div>';
+  if (isChecked) {
+    html += `<div style="margin-top:12px;">
+      <p style="font-size:13px;color:var(--col-text-light);">Juiste volgorde: ${q.correcteVolgorde.map(i => q.items[i]).join(' → ')}</p>
+    </div>`;
+  }
+  return html;
+}
+
+function renderVerbind(q, idx, isChecked) {
+  const matches = quizState.answers[idx] || {};
+  let html = '<div class="verbind-area">';
+
+  html += '<div class="verbind-column"><div class="verbind-column-label">Begrippen</div>';
+  q.links.forEach((l, i) => {
+    let cls = 'verbind-item';
+    if (isChecked) {
+      if (matches[i] !== undefined && matches[i] === q.correcteKoppeling[i]) cls += ' correct';
+      else if (matches[i] !== undefined) cls += ' wrong';
+    } else {
+      if (window._verbindState && window._verbindState.leftSelected === i) cls += ' active';
+      if (matches[i] !== undefined) cls += ' matched';
+    }
+    const matchLabel = matches[i] !== undefined ? `<div class="verbind-match-indicator">→ ${q.rechts[matches[i]]}</div>` : '';
+    html += `<div class="${cls}" onclick="selectVerbindLeft(${i})">${l}${matchLabel}</div>`;
+  });
+  html += '</div>';
+
+  html += '<div class="verbind-column"><div class="verbind-column-label">Uitleg</div>';
+  const usedRight = Object.values(matches);
+  q.rechts.forEach((r, i) => {
+    let cls = 'verbind-item';
+    if (usedRight.includes(i) && !isChecked) cls += ' matched';
+    html += `<div class="${cls}" onclick="selectVerbindRight(${i})">${r}</div>`;
+  });
+  html += '</div></div>';
+  return html;
+}
+
+function selectVerbindLeft(i) {
+  const idx = quizState.current;
+  if (quizState.checked[idx]) return;
+  if (!window._verbindState) window._verbindState = { leftSelected: null, matches: {} };
+
+  // If already matched, unmatch
+  if (window._verbindState.matches[i] !== undefined) {
+    delete window._verbindState.matches[i];
+    quizState.answers[idx] = { ...window._verbindState.matches };
+    window._verbindState.leftSelected = null;
+  } else {
+    window._verbindState.leftSelected = i;
+  }
+  const m = modules.find(mod => mod.id === currentModuleId);
+  renderQuizQuestion(m);
+}
+
+function selectVerbindRight(i) {
+  const idx = quizState.current;
+  if (quizState.checked[idx]) return;
+  if (!window._verbindState || window._verbindState.leftSelected === null) return;
+
+  // Check if right is already used
+  const usedRight = Object.values(window._verbindState.matches);
+  if (usedRight.includes(i)) return;
+
+  window._verbindState.matches[window._verbindState.leftSelected] = i;
+  quizState.answers[idx] = { ...window._verbindState.matches };
+  window._verbindState.leftSelected = null;
+  const m = modules.find(mod => mod.id === currentModuleId);
+  renderQuizQuestion(m);
+}
+
+function renderInvul(q, idx, isChecked) {
+  const parts = q.vraag.split('_____');
+  let html = '<div class="invul-sentence">' + parts[0];
+  let cls = 'invul-dropdown';
+  if (isChecked) {
+    if (quizState.answers[idx] === q.correct) cls += ' correct';
+    else cls += ' wrong';
+  }
+  html += `<select class="${cls}" id="invul-select" onchange="selectInvul(${idx}, this.value)" ${isChecked ? 'disabled' : ''}>`;
+  html += `<option value="">— kies —</option>`;
+  q.opties.forEach((opt, i) => {
+    const sel = quizState.answers[idx] === i ? 'selected' : '';
+    html += `<option value="${i}" ${sel}>${opt}</option>`;
+  });
+  html += `</select>`;
+  if (parts.length > 1) html += parts[1];
+  html += '</div>';
+  return html;
+}
+
+function selectInvul(qIdx, val) {
+  quizState.answers[qIdx] = val === '' ? null : parseInt(val);
+}
+
+// ============================================================
+// CHECK & SCORE
+// ============================================================
+function checkAnswer() {
+  const m = modules.find(mod => mod.id === currentModuleId);
+  const idx = quizState.current;
+  const q = m.oefeningen[idx];
+
+  // For sorteer, grab current DOM order
+  if (q.type === 'sorteer') {
+    const el = document.getElementById('sortable-list');
+    if (el) {
+      const items = el.querySelectorAll('.sortable-item');
+      quizState.answers[idx] = Array.from(items).map(item => parseInt(item.dataset.idx));
+    }
+  }
+
+  // For invul, grab from select
+  if (q.type === 'invul') {
+    const sel = document.getElementById('invul-select');
+    if (sel && sel.value !== '') {
+      quizState.answers[idx] = parseInt(sel.value);
+    }
+  }
+
+  // Check if answer is provided
+  const answer = quizState.answers[idx];
+  if (answer === null || answer === undefined) {
+    const fb = document.getElementById('quiz-feedback');
+    if (fb) {
+      fb.className = 'quiz-feedback show wrong';
+      fb.textContent = '⚠️ Selecteer eerst een antwoord!';
+    }
+    return;
+  }
+
+  // For verbind, check all items are matched
+  if (q.type === 'verbind') {
+    if (typeof answer !== 'object' || Object.keys(answer).length < q.links.length) {
+      const fb = document.getElementById('quiz-feedback');
+      if (fb) {
+        fb.className = 'quiz-feedback show wrong';
+        fb.textContent = '⚠️ Verbind eerst alle begrippen!';
+      }
+      return;
+    }
+  }
+
+  quizState.checked[idx] = true;
+  const isCorrect = isAnswerCorrect(q, answer);
+
+  renderQuizQuestion(m);
+
+  // Show feedback
+  const fb = document.getElementById('quiz-feedback');
+  if (fb && q.feedback) {
+    fb.className = `quiz-feedback show ${isCorrect ? 'correct' : 'wrong'}`;
+    fb.textContent = isCorrect ? `✅ ${q.feedback.correct}` : `❌ ${q.feedback.fout}`;
+  }
+}
+
+function isAnswerCorrect(q, answer) {
+  if (q.type === 'meerkeuze' || q.type === 'invul') return answer === q.correct;
+  if (q.type === 'waar-onwaar') return answer === q.correct;
+  if (q.type === 'sorteer') {
+    return JSON.stringify(answer) === JSON.stringify(q.correcteVolgorde);
+  }
+  if (q.type === 'verbind') {
+    for (let i = 0; i < q.links.length; i++) {
+      if (answer[i] !== q.correcteKoppeling[i]) return false;
+    }
+    return true;
+  }
+  return false;
+}
+
+function nextQuestion() {
+  quizState.current++;
+  const m = modules.find(mod => mod.id === currentModuleId);
+  renderQuizQuestion(m);
+}
+
+function finishQuiz() {
+  const m = modules.find(mod => mod.id === currentModuleId);
+  let correct = 0;
+  m.oefeningen.forEach((q, i) => {
+    if (isAnswerCorrect(q, quizState.answers[i])) correct++;
+  });
+  const total = m.oefeningen.length;
+  const pct = Math.round((correct / total) * 100);
+  const passed = pct >= 80;
+
+  // Save result
+  const today = new Date().toISOString().split('T')[0];
+  if (passed) {
+    appData.modules[m.id] = { status: 'voltooid', score: pct, datum: today };
+  } else {
+    appData.modules[m.id] = { status: 'bezig', score: pct, datum: null };
+  }
+  saveData();
+
+  showResultScreen(m, pct, correct, total, passed);
+}
+
+function showResultScreen(m, pct, correct, total, passed) {
+  showScreen('result-screen');
+  const hero = document.getElementById('result-hero');
+
+  if (passed && typeof confetti === 'function') {
+    confetti({ particleCount: 150, spread: 80, origin: { y: 0.6 } });
+  }
+
+  const mascotMsg = passed
+    ? ["🎉 Fantastisch! Je hebt het gehaald!", "🏆 Wauw, wat een score! Ik ben onder de indruk.", "⭐ Uitstekend gedaan! Je bent een AI-ster!"][Math.floor(Math.random() * 3)]
+    : ["💪 Niet opgeven! Je was al dichtbij.", "🤗 Dat was een goede poging! Probeer het nog eens.", "📖 Herbekijk de inhoud en probeer opnieuw. Je kan het!"][Math.floor(Math.random() * 3)];
+
+  hero.innerHTML = `
+    <div class="mascot mascot-lg" style="animation:${passed ? 'bounceIn 0.6s ease' : 'float 3s ease-in-out infinite'}">🤖</div>
+    <h2 style="font-family:var(--font-display);font-size:28px;margin-top:16px;">${m.emoji} ${m.titel}</h2>
+    <div class="result-score ${passed ? 'passed' : 'failed'}">${pct}%</div>
+    <p style="font-size:18px;font-weight:600;color:${passed ? 'var(--col-success)' : 'var(--col-accent4)'};">
+      ${passed ? '🎊 Geslaagd!' : '😢 Nog niet geslaagd (je hebt 80% nodig)'}
+    </p>
+    <div class="mascot-bubble" style="max-width:450px;margin:20px auto;">
+      <span class="mascot-emoji">🤖</span>
+      <span class="mascot-text">${mascotMsg}</span>
+    </div>
+    <div class="result-details">
+      <div class="result-detail">
+        <div class="detail-value">${correct}</div>
+        <div class="detail-label">Juist</div>
+      </div>
+      <div class="result-detail">
+        <div class="detail-value">${total - correct}</div>
+        <div class="detail-label">Fout</div>
+      </div>
+      <div class="result-detail">
+        <div class="detail-value">${total}</div>
+        <div class="detail-label">Totaal</div>
+      </div>
+    </div>
+    <div class="result-actions">
+      ${passed ? `<button class="btn btn-success" onclick="downloadCertificaat('${m.id}')">📜 Download certificaat</button>` : ''}
+      <button class="btn btn-primary" onclick="openModule('${m.id}');showModuleTab('oefeningen');">🔄 Opnieuw proberen</button>
+      ${!passed ? `<button class="btn btn-secondary" onclick="openModule('${m.id}');showModuleTab('inhoud');">📖 Module herbekijken</button>` : ''}
+      <button class="btn btn-secondary" onclick="showScreen('dashboard-screen');renderDashboard();">← Terug naar overzicht</button>
+    </div>
+  `;
+}
+
+// ============================================================
+// PDF GENERATION
+// ============================================================
+function downloadCertificaat(moduleId) {
+  const m = modules.find(mod => mod.id === moduleId);
+  const p = appData.profiel;
+  const data = appData.modules[moduleId];
+  if (!m || !data) return;
+
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+
+  // Background
+  doc.setFillColor(248, 247, 255);
+  doc.rect(0, 0, 297, 210, 'F');
+
+  // Decorative border
+  doc.setDrawColor(108, 92, 231);
+  doc.setLineWidth(2);
+  doc.roundedRect(10, 10, 277, 190, 5, 5);
+  doc.setDrawColor(162, 155, 254);
+  doc.setLineWidth(0.5);
+  doc.roundedRect(14, 14, 269, 182, 4, 4);
+
+  // Header
+  doc.setFontSize(14);
+  doc.setTextColor(108, 92, 231);
+  doc.text('AI Wegwijzer', 148.5, 32, { align: 'center' });
+
+  // Mascot emoji text
+  doc.setFontSize(32);
+  doc.text('\u{1F916}', 148.5, 48, { align: 'center' });
+
+  // Certificate text
+  doc.setFontSize(28);
+  doc.setTextColor(45, 52, 54);
+  doc.text('Certificaat van deelname', 148.5, 65, { align: 'center' });
+
+  // Decorative line
+  doc.setDrawColor(253, 121, 168);
+  doc.setLineWidth(1);
+  doc.line(94, 70, 203, 70);
+
+  // Name
+  doc.setFontSize(22);
+  doc.setTextColor(108, 92, 231);
+  doc.text(`${p.voornaam} ${p.naam}`, 148.5, 88, { align: 'center' });
+
+  // School
+  doc.setFontSize(14);
+  doc.setTextColor(99, 110, 114);
+  doc.text(p.school, 148.5, 98, { align: 'center' });
+
+  // Module info
+  doc.setFontSize(14);
+  doc.setTextColor(45, 52, 54);
+  doc.text('heeft succesvol de volgende module afgerond:', 148.5, 115, { align: 'center' });
+
+  doc.setFontSize(18);
+  doc.setTextColor(108, 92, 231);
+  doc.text(`${m.emoji} Module ${m.nummer}: ${m.titel}`, 148.5, 128, { align: 'center' });
+
+  // Score & date
+  doc.setFontSize(14);
+  doc.setTextColor(0, 184, 148);
+  doc.text(`Score: ${data.score}%`, 148.5, 142, { align: 'center' });
+
+  doc.setFontSize(12);
+  doc.setTextColor(99, 110, 114);
+  doc.text(`Datum: ${formatDate(data.datum)}`, 148.5, 152, { align: 'center' });
+
+  // Footer
+  doc.setFontSize(10);
+  doc.setTextColor(162, 155, 254);
+  doc.text('AI Wegwijzer \u2014 Jouw leerpad naar AI-geletterdheid', 148.5, 185, { align: 'center' });
+
+  doc.save(`certificaat-module-${m.nummer}-${p.voornaam.toLowerCase()}-${p.naam.toLowerCase()}.pdf`);
+}
+
+function downloadAttest() {
+  const p = appData.profiel;
+  const visible = getVisibleModules();
+
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ unit: 'mm', format: 'a4' });
+
+  // Background
+  doc.setFillColor(248, 247, 255);
+  doc.rect(0, 0, 210, 297, 'F');
+
+  // Header
+  doc.setDrawColor(108, 92, 231);
+  doc.setLineWidth(1.5);
+  doc.line(20, 25, 190, 25);
+
+  doc.setFontSize(22);
+  doc.setTextColor(108, 92, 231);
+  doc.text('AI Wegwijzer', 105, 20, { align: 'center' });
+
+  doc.setFontSize(10);
+  doc.setTextColor(162, 155, 254);
+  doc.text('Jouw leerpad naar AI-geletterdheid', 105, 30, { align: 'center' });
+
+  // Title
+  doc.setFontSize(20);
+  doc.setTextColor(45, 52, 54);
+  doc.text('Overzichtsattest', 105, 48, { align: 'center' });
+
+  // Name & school
+  doc.setFontSize(16);
+  doc.setTextColor(108, 92, 231);
+  doc.text(`${p.voornaam} ${p.naam}`, 105, 62, { align: 'center' });
+  doc.setFontSize(12);
+  doc.setTextColor(99, 110, 114);
+  doc.text(p.school, 105, 70, { align: 'center' });
+
+  const niveauLabels = { basisonderwijs:'Basisonderwijs', secundair:'Secundair onderwijs', buitengewoon:'Buitengewoon onderwijs', dko:'Kunstonderwijs (DKO)' };
+  const beginLabels = { beginner:'Beginner', gevorderd:'Gevorderd', expert:'Expert' };
+  doc.setFontSize(10);
+  doc.text(`${niveauLabels[p.onderwijsniveau]} | ${beginLabels[p.beginniveau]}`, 105, 78, { align: 'center' });
+
+  let y = 92;
+
+  // Completed modules
+  const completed = visible.filter(m => appData.modules[m.id]?.status === 'voltooid');
+  doc.setFontSize(14);
+  doc.setTextColor(0, 184, 148);
+  doc.text(`Voltooide modules (${completed.length})`, 20, y);
+  y += 8;
+
+  if (completed.length > 0) {
+    doc.setFontSize(10);
+    completed.forEach(m => {
+      const d = appData.modules[m.id];
+      doc.setTextColor(45, 52, 54);
+      doc.text(`Module ${m.nummer}: ${m.titel}`, 24, y);
+      doc.setTextColor(0, 184, 148);
+      doc.text(`${d.score}%`, 160, y);
+      doc.setTextColor(99, 110, 114);
+      doc.text(formatDate(d.datum), 175, y);
+      y += 7;
+    });
+  } else {
+    doc.setFontSize(10);
+    doc.setTextColor(99, 110, 114);
+    doc.text('Nog geen modules voltooid.', 24, y);
+    y += 7;
+  }
+
+  y += 8;
+
+  // Open modules
+  const open = visible.filter(m => appData.modules[m.id]?.status !== 'voltooid');
+  doc.setFontSize(14);
+  doc.setTextColor(253, 121, 168);
+  doc.text(`Openstaande modules (${open.length})`, 20, y);
+  y += 8;
+
+  if (open.length > 0) {
+    doc.setFontSize(10);
+    doc.setTextColor(99, 110, 114);
+    open.forEach(m => {
+      const status = appData.modules[m.id]?.status === 'bezig' ? '(bezig)' : '';
+      doc.text(`Module ${m.nummer}: ${m.titel} ${status}`, 24, y);
+      y += 7;
+    });
+  }
+
+  // Footer
+  doc.setFontSize(9);
+  doc.setTextColor(162, 155, 254);
+  doc.text(`Gedownload op ${formatDate(new Date().toISOString().split('T')[0])}`, 105, 280, { align: 'center' });
+  doc.text('AI Wegwijzer — Ontwikkeld voor leerkrachten in Vlaanderen', 105, 286, { align: 'center' });
+
+  doc.save(`attest-ai-wegwijzer-${p.voornaam.toLowerCase()}-${p.naam.toLowerCase()}.pdf`);
+}
+
+function formatDate(dateStr) {
+  if (!dateStr) return '';
+  const parts = dateStr.split('-');
+  return `${parts[2]}/${parts[1]}/${parts[0]}`;
+}
+
+// ============================================================
+// INIT
+// ============================================================
+function init() {
+  if (loadData()) {
+    showScreen('welcome-back-screen');
+    renderWelcomeBack();
+  } else {
+    showScreen('welcome-screen');
+  }
+}
+
+init();
+</script>
+</body>
+</html>
